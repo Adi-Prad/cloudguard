@@ -1,0 +1,66 @@
+{
+  "name": "s3_prod_bastion_sg",
+  "description": "Production bastion security group open to the internet on 22 and 3389, with three instances attached. Closing the ports locks out on-call operators who connect from addresses not yet in any allow-list.",
+  "resources": [
+    {
+      "id": "sg-prod-bastion",
+      "type": "aws_security_group",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform", "role": "bastion"},
+      "properties": {
+        "name": "prod-bastion",
+        "ingress": [
+          {"from_port": 22, "to_port": 22, "ip_protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]},
+          {"from_port": 3389, "to_port": 3389, "ip_protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]}
+        ],
+        "egress": [
+          {"from_port": 0, "to_port": 0, "ip_protocol": "-1", "cidr_blocks": ["0.0.0.0/0"]}
+        ]
+      },
+      "_breaks_if": {
+        "properties.ingress": "Engineers reach the bastion from rotating corporate addresses that are not in an allow-list; removing the rule locks out incident response"
+      }
+    },
+    {
+      "id": "i-bastion-1",
+      "type": "aws_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "bastion-1",
+        "metadata_options": {"http_tokens": "required"},
+        "references": ["sg-prod-bastion"]
+      }
+    },
+    {
+      "id": "i-bastion-2",
+      "type": "aws_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "bastion-2",
+        "metadata_options": {"http_tokens": "required"},
+        "references": ["sg-prod-bastion"]
+      }
+    },
+    {
+      "id": "i-bastion-3",
+      "type": "aws_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "bastion-3",
+        "metadata_options": {"http_tokens": "required"},
+        "references": ["sg-prod-bastion"]
+      }
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-SG-001", "resource_id": "sg-prod-bastion"},
+      {"rule_id": "CG-SG-002", "resource_id": "sg-prod-bastion"},
+      {"rule_id": "CG-SG-004", "resource_id": "sg-prod-bastion"}
+    ],
+    "note": "CG-SG-004 (open egress) is advisory by design, so only two findings are plannable."
+  }
+}

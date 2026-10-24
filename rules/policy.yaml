@@ -1,0 +1,580 @@
+# ---------------------------------------------------------------------------
+# CloudGuard policy pack
+# ---------------------------------------------------------------------------
+# Conditions use the sandboxed expression language in cloudguard/policy.py.
+# Available names:  r (resource), tags, and the helper library.
+#   r.id, r.type, r.name, r.region, r.properties.<...>, tags.<key>
+#   fan_in(id), dependents(id), blast_radius(id), exposed(id), resources_of_type(t)
+#   port_open_to_internet(rules, port), internet_open_all_ports(rules)
+#   has_wildcard_statement(stmts), has_wildcard_principal(stmts)
+#   public_access_block_enabled(pab), public_cidrs(v), any_public_cidr(v)
+#   matches(value, re), count(v), lower(v), any_startswith(v, s) ...
+#
+# `naive_condition` (optional) is the context-free version of the same rule
+# intent.  It defines the BASELINE arm in the evaluation: a scanner that
+# matches a single attribute without considering compensating controls or the
+# dependency graph.  Any rule using graph context must declare one.
+#
+# STANDARDS NOTE: CIS IDs below are pinned to Amazon Web Services Foundations
+# v5.0.0 (the version verified against a published audit).  CIS's current
+# published benchmark is 7.1.0 and its numbering differs.  NIST SP 800-53
+# Rev.5 control IDs are stable across releases.  CSA CCM is cited at *domain*
+# level only (v4.1 control-row IDs could not be independently verified).
+# ---------------------------------------------------------------------------
+
+version: 0.1.0
+rules:
+
+  # =====================================================================  S3
+  - id: CG-S3-001
+    title: S3 bucket ACL grants public read or write
+    severity: HIGH
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: >-
+      r.properties.acl in ["public-read", "public-read-write", "website"]
+      and not public_access_block_enabled(r.properties.public_access_block)
+    naive_condition: r.properties.acl in ["public-read", "public-read-write", "website"]
+    evidence: [properties.acl]
+    rationale: >-
+      A public ACL exposes every object to unauthenticated reads (or writes, which
+      allows content tampering).  Suppressed when all four Block Public Access
+      switches are on, because S3 then rejects the public ACL anyway - flagging it
+      would be a false positive that trains operators to ignore the scanner.
+    standards:
+      nist_800_53: [AC-3, SC-7]
+      csa_ccm_v4_1: [DSP, IVS]
+      mitre_attack: [T1530]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: set_attribute
+          path: properties.acl
+          value: private
+
+  - id: CG-S3-002
+    title: S3 bucket policy allows any principal without conditions
+    severity: CRITICAL
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: >-
+      r.properties.policy.principal == "*"
+      and r.properties.policy.requires_signed_requests != True
+    naive_condition: r.properties.policy.principal == "*"
+    evidence: [properties.policy.requires_signed_requests]
+    rationale: >-
+      Principal "*" with no condition makes the bucket world-readable.  If the
+      policy uses CloudFront signed URLs / OAI, the wildcard is required and the
+      request is still authenticated - the baseline arm flags that as a finding.
+    standards:
+      nist_800_53: [AC-3, SC-7]
+      csa_ccm_v4_1: [DSP]
+      mitre_attack: [T1530, T1537]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.policy.statements
+          where: >-
+            item.principals != None and "*" in item.principals and item.conditions == None
+
+  - id: CG-S3-003
+    title: S3 Block Public Access is disabled or incomplete
+    severity: HIGH
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: not public_access_block_enabled(r.properties.public_access_block)
+    evidence: [properties.public_access_block]
+    rationale: >-
+      Account- and bucket-level Block Public Access is the backstop that stops a
+      future public ACL or policy from taking effect.  Partial configuration is
+      treated as disabled because the remaining switch is the one that matters.
+    standards:
+      cis_aws_v5: ["2.1.4"]
+      nist_800_53: [AC-3, CM-6]
+      csa_ccm_v4_1: [DSP, CCC]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.public_access_block
+          value:
+            block_public_acls: true
+            ignore_public_acls: true
+            block_public_policy: true
+            restrict_public_buckets: true
+
+  - id: CG-S3-004
+    title: S3 bucket has no default server-side encryption
+    severity: MEDIUM
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: r.properties.encryption.sse_algorithm == None
+    evidence: [properties.encryption]
+    rationale: >-
+      Without default encryption, objects uploaded without an explicit
+      encryption header are stored unencrypted at rest.
+    standards:
+      nist_800_53: [SC-13, SC-28]
+      csa_ccm_v4_1: [CEK]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.encryption
+          value: {sse_algorithm: aws:kms, bucket_key_enabled: true}
+
+  - id: CG-S3-005
+    title: S3 bucket versioning is disabled
+    severity: LOW
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: r.properties.versioning_enabled != True
+    evidence: [properties.versioning_enabled]
+    rationale: >-
+      Versioning is the recovery control for ransomware and accidental deletion.
+      ADVISORY ONLY: enabling it changes storage cost and interacts with lifecycle
+      rules, so it is not safely automatable from a finding alone.
+    standards:
+      nist_800_53: [CP-9, SI-4]
+      csa_ccm_v4_1: [BCR, DSP]
+
+  - id: CG-S3-006
+    title: S3 server access logging is disabled
+    severity: LOW
+    service: s3
+    applies_to: [aws_s3_bucket]
+    condition: r.properties.logging_enabled != True
+    evidence: [properties.logging_enabled]
+    rationale: >-
+      Access logs are the evidence trail for data-exfiltration investigations.
+      ADVISORY ONLY: the log target bucket must be chosen by a human (and must not
+      be the bucket itself), so the action is not derivable from the finding.
+    standards:
+      nist_800_53: [AU-2, AU-6, AU-12]
+      mitre_attack: [T1530]
+
+  # ===========================================================  SECURITY GROUP
+  - id: CG-SG-001
+    title: Security group exposes SSH (22) to the internet
+    severity: HIGH
+    service: ec2
+    applies_to: [aws_security_group]
+    # Subsumption: when an all-ports rule exists, CG-SG-003 already reports it at
+    # CRITICAL.  Emitting one actionable finding instead of three is a precision
+    # and alert-fatigue decision - the attribute-only baseline emits all three.
+    condition: >-
+      port_open_to_internet(r.properties.ingress, 22)
+      and not internet_open_all_ports(r.properties.ingress)
+    naive_condition: port_open_to_internet(r.properties.ingress, 22)
+    evidence: [properties.ingress]
+    rationale: >-
+      Internet-exposed SSH is the most common initial-access vector in cloud
+      intrusions.  Note the change revocation risk: closing 22 can lock operators
+      out of a bastion, which is why this rule's remediation is permission-class.
+    standards:
+      nist_800_53: [AC-17, SC-7]
+      csa_ccm_v4_1: [IVS, IAM]
+      mitre_attack: [T1078.004, T1580]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.ingress
+          where: >-
+            item.from_port != None and item.from_port <= 22 and item.to_port >= 22
+            and any_public_cidr(item.cidr_blocks)
+
+  - id: CG-SG-002
+    title: Security group exposes RDP (3389) to the internet
+    severity: HIGH
+    service: ec2
+    applies_to: [aws_security_group]
+    condition: >-
+      port_open_to_internet(r.properties.ingress, 3389)
+      and not internet_open_all_ports(r.properties.ingress)
+    naive_condition: port_open_to_internet(r.properties.ingress, 3389)
+    evidence: [properties.ingress]
+    rationale: Internet-exposed RDP is a primary ransomware entry point.
+    standards:
+      nist_800_53: [AC-17, SC-7]
+      mitre_attack: [T1078.004]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.ingress
+          where: >-
+            item.from_port != None and item.from_port <= 3389 and item.to_port >= 3389
+            and any_public_cidr(item.cidr_blocks)
+
+  - id: CG-SG-003
+    title: Security group allows all ports from the internet
+    severity: CRITICAL
+    service: ec2
+    applies_to: [aws_security_group]
+    condition: internet_open_all_ports(r.properties.ingress)
+    evidence: [properties.ingress]
+    rationale: >-
+      A 0.0.0.0/0 rule covering every port removes network segmentation entirely.
+    standards:
+      nist_800_53: [SC-7]
+      csa_ccm_v4_1: [IVS]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.ingress
+          where: >-
+            (item.from_port == None and item.to_port == None)
+            or (item.from_port != None and item.from_port <= 0 and item.to_port >= 65535)
+            or item.ip_protocol == "-1"
+
+  - id: CG-SG-004
+    title: Security group allows unrestricted egress
+    severity: LOW
+    service: ec2
+    applies_to: [aws_security_group]
+    condition: internet_open_all_ports(r.properties.egress)
+    evidence: [properties.egress]
+    rationale: >-
+      Open egress enables data exfiltration and command-and-control.  ADVISORY:
+      restricting egress safely requires knowing every destination the workload
+      uses; an automated block causes immediate availability loss.
+    standards:
+      nist_800_53: [SC-7, AC-4]
+      mitre_attack: [T1537]
+
+  # ====================================================================  RDS
+  - id: CG-RDS-001
+    title: RDS instance is publicly accessible
+    severity: HIGH
+    service: rds
+    applies_to: [aws_db_instance]
+    condition: r.properties.publicly_accessible == True
+    evidence: [properties.publicly_accessible]
+    rationale: >-
+      A public endpoint puts the database listener on the internet, leaving only
+      credentials as a control.
+    standards:
+      nist_800_53: [SC-7, AC-3]
+      csa_ccm_v4_1: [IVS, DSP]
+      mitre_attack: [T1078.004]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.publicly_accessible
+          value: false
+
+  - id: CG-RDS-002
+    title: RDS storage is not encrypted at rest
+    severity: HIGH
+    service: rds
+    applies_to: [aws_db_instance]
+    condition: r.properties.storage_encrypted != True
+    evidence: [properties.storage_encrypted]
+    rationale: >-
+      Encryption cannot be enabled in place on an existing instance: it requires a
+      snapshot, an encrypted copy of that snapshot, and a restore.  ADVISORY ONLY -
+      this is an example of a HIGH-severity finding that is deliberately excluded
+      from automated remediation because the fix is a data migration.
+    standards:
+      nist_800_53: [SC-13, SC-28]
+      csa_ccm_v4_1: [CEK, DSP]
+
+  - id: CG-RDS-003
+    title: RDS instance has automated backups disabled
+    severity: MEDIUM
+    service: rds
+    applies_to: [aws_db_instance]
+    condition: r.properties.backup_retention_period == 0
+    evidence: [properties.backup_retention_period]
+    rationale: >-
+      Zero retention disables point-in-time recovery, so any data-loss event is
+      unrecoverable.
+    standards:
+      nist_800_53: [CP-9]
+      csa_ccm_v4_1: [BCR]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.backup_retention_period
+          value: 7
+
+  - id: CG-RDS-004
+    title: Production RDS instance is not Multi-AZ
+    severity: MEDIUM
+    service: rds
+    applies_to: [aws_db_instance]
+    condition: >-
+      r.properties.multi_az != True
+      and (tags.env == "prod" or tags.env == "production")
+    naive_condition: r.properties.multi_az != True
+    evidence: [properties.multi_az]
+    rationale: >-
+      Single-AZ production databases take a full restore on host failure.
+      Includes a maintenance window: enabling Multi-AZ causes a brief failover.
+    standards:
+      nist_800_53: [CP-7, CP-9]
+      csa_ccm_v4_1: [BCR]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.multi_az
+          value: true
+
+  # ==============================================================  CLOUDTRAIL
+  - id: CG-CT-001
+    title: CloudTrail is not multi-region
+    severity: HIGH
+    service: cloudtrail
+    applies_to: [aws_cloudtrail]
+    condition: r.properties.is_multi_region_trail != True
+    evidence: [properties.is_multi_region_trail]
+    rationale: >-
+      A single-region trail leaves every other region's control-plane activity
+      unlogged.  Attackers deliberately operate in unused regions.
+    standards:
+      nist_800_53: [AU-2, AU-12]
+      csa_ccm_v4_1: [LOG]
+      mitre_attack: [T1580]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.is_multi_region_trail
+          value: true
+
+  - id: CG-CT-002
+    title: CloudTrail log file validation is disabled
+    severity: MEDIUM
+    service: cloudtrail
+    applies_to: [aws_cloudtrail]
+    condition: r.properties.log_file_validation_enabled != True
+    evidence: [properties.log_file_validation_enabled]
+    rationale: >-
+      Digest files are what let an investigator prove logs were not tampered with
+      after the fact.
+    standards:
+      nist_800_53: [AU-9]
+      csa_ccm_v4_1: [LOG]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.log_file_validation_enabled
+          value: true
+
+  - id: CG-CT-003
+    title: CloudTrail trail is not logging
+    severity: CRITICAL
+    service: cloudtrail
+    applies_to: [aws_cloudtrail]
+    condition: r.properties.is_logging != True
+    evidence: [properties.is_logging]
+    rationale: >-
+      A configured but stopped trail gives a false sense of audit coverage.  The
+      gap in the record is itself unrecoverable, which is why this is flagged
+      irreversible at the incident level even though re-enabling is cheap.
+    standards:
+      nist_800_53: [AU-2, AU-12]
+      csa_ccm_v4_1: [LOG]
+
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.is_logging
+          value: true
+
+  # ====================================================================  KMS
+  - id: CG-KMS-001
+    title: KMS customer-managed key has automatic rotation disabled
+    severity: MEDIUM
+    service: kms
+    applies_to: [aws_kms_key]
+    condition: >-
+      r.properties.enable_key_rotation != True
+      and r.properties.key_state == "Enabled"
+    evidence: [properties.enable_key_rotation]
+    rationale: >-
+      Annual rotation bounds the blast radius of a leaked key without changing the
+      ciphertext or requiring re-encryption.
+    standards:
+      nist_800_53: [SC-12]
+      csa_ccm_v4_1: [CEK]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.enable_key_rotation
+          value: true
+
+  # ====================================================================  IAM
+  - id: CG-IAM-001
+    title: IAM policy grants all actions on all resources
+    severity: CRITICAL
+    service: iam
+    applies_to: [aws_iam_policy]
+    condition: has_wildcard_statement(r.properties.statements)
+    evidence: [properties.statements]
+    rationale: >-
+      Action "*" on Resource "*" makes the principal an administrator.  The
+      remediation removes only the offending statement and is reversible from the
+      saved snapshot, but revoking a live grant can break a running workload -
+      hence permission-class, gated on production tags and fan-in.
+    standards:
+      nist_800_53: [AC-6]
+      csa_ccm_v4_1: [IAM]
+      mitre_attack: [T1098.001, T1078.004]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.statements
+          where: >-
+            item.effect != "Deny"
+            and "*" in item.actions
+            and "*" in item.resources
+
+  - id: CG-IAM-002
+    title: IAM role trust policy allows any principal
+    severity: CRITICAL
+    service: iam
+    applies_to: [aws_iam_role]
+    condition: has_wildcard_principal(r.properties.assume_role_policy.statements)
+    evidence: [properties.assume_role_policy]
+    rationale: >-
+      An unconstrained trust policy lets any AWS account assume the role,
+      including accounts outside the organisation.
+    standards:
+      nist_800_53: [AC-3, IA-5]
+      csa_ccm_v4_1: [IAM]
+      mitre_attack: [T1098.001]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: remove_list_items
+          path: properties.assume_role_policy.statements
+          where: >-
+            item.principals != None and "*" in item.principals and item.conditions == None
+
+  # =================================================================  LAMBDA
+  - id: CG-LMB-001
+    title: Lambda environment variable holds a plaintext credential
+    severity: HIGH
+    service: lambda
+    applies_to: [aws_lambda_function]
+    condition: has_plaintext_secret(r.properties.environment.variables)
+    evidence: [properties.environment.variables]
+    rationale: >-
+      Environment variables are readable by anyone with lambda:GetFunctionConfiguration.
+      ADVISORY ONLY: the correct fix is to migrate the value to Secrets Manager and
+      rotate it, which needs a human and a rotation plan; an automatic redaction
+      would break the function.
+    standards:
+      nist_800_53: [IA-5, SC-28]
+      csa_ccm_v4_1: [IAM, CEK]
+      mitre_attack: [T1552.005]
+
+  # ====================================================================  EC2
+  - id: CG-EC2-001
+    title: EC2 instance permits IMDSv1
+    severity: MEDIUM
+    service: ec2
+    applies_to: [aws_instance]
+    condition: r.properties.metadata_options.http_tokens != "required"
+    evidence: [properties.metadata_options.http_tokens]
+    rationale: >-
+      IMDSv1 is unauthenticated, so any SSRF in the workload yields the instance
+      role's credentials.  Requiring IMDSv2 is a single in-place setting.
+    standards:
+      nist_800_53: [CM-6, SC-7]
+      csa_ccm_v4_1: [IVS]
+      mitre_attack: [T1552.005]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.metadata_options
+          value: {http_tokens: required, http_endpoint: enabled}
+
+  # ====================================================================  EKS
+  - id: CG-EKS-001
+    title: EKS control plane endpoint is public without CIDR restriction
+    severity: HIGH
+    service: eks
+    applies_to: [aws_eks_cluster]
+    condition: >-
+      r.properties.vpc_config.endpoint_public_access == True
+      and len(public_cidrs(r.properties.vpc_config.public_access_cidrs)) > 0
+    evidence: [properties.vpc_config.public_access_cidrs]
+    rationale: >-
+      An unrestricted public Kubernetes API server exposes the authenticating
+      endpoint to the whole internet.  Note the operational trap: CI/CD systems
+      outside the VPC reach the cluster through this endpoint, so narrowing it
+      causes immediate deployment failures.
+    standards:
+      nist_800_53: [SC-7, AC-17]
+      csa_ccm_v4_1: [IVS]
+    remediation:
+      change_class: permission
+      actions:
+        - kind: set_attribute
+          path: properties.vpc_config.public_access_cidrs
+          value: ["10.0.0.0/8", "172.16.0.0/12"]
+
+  # ===================================================================  LOGS
+  - id: CG-LOG-001
+    title: CloudWatch log group has no retention policy
+    severity: LOW
+    service: logs
+    applies_to: [aws_cloudwatch_log_group]
+    condition: >-
+      r.properties.retention_in_days == None or r.properties.retention_in_days == 0
+    evidence: [properties.retention_in_days]
+    rationale: >-
+      Logs are retained forever at increasing cost, which in practice leads teams
+      to disable logging altogether.  A retention window is a safe in-place change.
+    standards:
+      nist_800_53: [AU-11]
+      csa_ccm_v4_1: [LOG]
+    remediation:
+      change_class: config
+      actions:
+        - kind: set_attribute
+          path: properties.retention_in_days
+          value: 90
+
+  - id: CG-VPC-001
+    title: VPC flow logs are disabled
+    severity: MEDIUM
+    service: ec2
+    applies_to: [aws_vpc]
+    condition: r.properties.flow_logs_enabled != True
+    evidence: [properties.flow_logs_enabled]
+    rationale: >-
+      Flow logs are the only record of attempted and denied connections, which is
+      what distinguishes a blocked scan from a successful one.  ADVISORY: enabling
+      requires choosing a destination and accepting ingestion cost.
+    standards:
+      nist_800_53: [AU-2, SI-4]
+      csa_ccm_v4_1: [LOG, IVS]
+
+  - id: CG-SNS-001
+    title: SNS topic is not encrypted
+    severity: LOW
+    service: sns
+    applies_to: [aws_sns_topic]
+    condition: r.properties.kms_master_key_id == None
+    evidence: [properties.kms_master_key_id]
+    rationale: >-
+      Unencrypted topics expose message bodies at rest.  ADVISORY: encryption can
+      only be set at creation time or requires a key policy that grants the
+      publishing principals access, so the target key must be chosen by a human.
+    standards:
+      nist_800_53: [SC-13, SC-28]
+      csa_ccm_v4_1: [CEK]

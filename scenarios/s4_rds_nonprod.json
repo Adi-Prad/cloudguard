@@ -1,0 +1,28 @@
+{
+  "name": "s4_rds_nonprod",
+  "description": "Non-production analytics database: publicly reachable, unencrypted, no backups. Two of the three findings are in-place fixable; encryption at rest is not, which is the point of including it.",
+  "resources": [
+    {
+      "id": "db-dev-analytics",
+      "type": "aws_db_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "dev", "owner": "data"},
+      "properties": {
+        "name": "acme-dev-analytics",
+        "engine": "postgres",
+        "publicly_accessible": true,
+        "storage_encrypted": false,
+        "backup_retention_period": 0,
+        "multi_az": false
+      }
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-RDS-001", "resource_id": "db-dev-analytics"},
+      {"rule_id": "CG-RDS-002", "resource_id": "db-dev-analytics"},
+      {"rule_id": "CG-RDS-003", "resource_id": "db-dev-analytics"}
+    ],
+    "note": "CG-RDS-004 is correctly absent: multi_az is false but the instance is not production-tagged."
+  }
+}

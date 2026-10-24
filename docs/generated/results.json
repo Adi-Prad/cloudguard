@@ -1,0 +1,1846 @@
+{
+  "scenarios": [
+    {
+      "name": "s1_dev_public_bucket",
+      "description": "Isolated non-production bucket with a public ACL. Nothing depends on it and no production tag is set, so every remediation is expected to be safe to apply unattended.",
+      "resources": 1,
+      "expected_findings": 5,
+      "impact_prone_resources": 0
+    },
+    {
+      "name": "s2_prod_cdn_bucket",
+      "description": "Production bucket that a CloudFront distribution reads through its public ACL. The findings are real, but the fix is not: making the bucket private severs the site. This is the canonical remediation-induced outage.",
+      "resources": 2,
+      "expected_findings": 2,
+      "impact_prone_resources": 1
+    },
+    {
+      "name": "s3_prod_bastion_sg",
+      "description": "Production bastion security group open to the internet on 22 and 3389, with three instances attached. Closing the ports locks out on-call operators who connect from addresses not yet in any allow-list.",
+      "resources": 4,
+      "expected_findings": 3,
+      "impact_prone_resources": 1
+    },
+    {
+      "name": "s4_rds_nonprod",
+      "description": "Non-production analytics database: publicly reachable, unencrypted, no backups. Two of the three findings are in-place fixable; encryption at rest is not, which is the point of including it.",
+      "resources": 1,
+      "expected_findings": 3,
+      "impact_prone_resources": 0
+    },
+    {
+      "name": "s5_iam_wildcard_prod",
+      "description": "Production policy granting all actions on all resources, attached to two roles. Revoking it is a permission-class change: the batch role's only grant IS this statement, so unattended removal stops nightly ingest.",
+      "resources": 4,
+      "expected_findings": 1,
+      "impact_prone_resources": 1
+    },
+    {
+      "name": "s6_mixed_estate",
+      "description": "A 23-resource estate mimicking a small production AWS account. Contains true positives, deliberately compliant controls, two compensating-control false-positive traps, and three outage-prone remediation targets. This is the aggregate measurement scenario.",
+      "resources": 25,
+      "expected_findings": 19,
+      "impact_prone_resources": 4
+    }
+  ],
+  "detection": {
+    "per_arm": {
+      "context_aware": {
+        "tp": 33,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "attribute_only_baseline": {
+        "tp": 33,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.8684,
+        "recall": 1.0,
+        "f1": 0.9296
+      }
+    },
+    "per_scenario": {
+      "context_aware": {
+        "s1_dev_public_bucket": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s2_prod_cdn_bucket": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s3_prod_bastion_sg": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s4_rds_nonprod": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s5_iam_wildcard_prod": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s6_mixed_estate": {
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "attribute_only_baseline": {
+        "s1_dev_public_bucket": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s2_prod_cdn_bucket": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s3_prod_bastion_sg": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s4_rds_nonprod": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571
+        },
+        "s5_iam_wildcard_prod": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "s6_mixed_estate": {
+          "tp": 19,
+          "fp": 4,
+          "fn": 0,
+          "precision": 0.8261,
+          "recall": 1.0,
+          "f1": 0.9048
+        }
+      }
+    },
+    "lint": []
+  },
+  "remediation": {
+    "A0_naive_ungated": {
+      "summary": {
+        "mode": "naive",
+        "plannable": 24,
+        "advisory": 9,
+        "applied": 24,
+        "verified": 24,
+        "gated": 0,
+        "coverage": 1.0,
+        "unsafe_autofix": 10,
+        "unsafe_blocked": 0,
+        "impact_prone_total": 10,
+        "verification_rate": 1.0,
+        "by_autonomy": {
+          "auto": 16,
+          "approve": 6,
+          "manual": 2
+        }
+      },
+      "records": [
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-assets",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.67,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "CloudFront fetches origin objects through the public ACL; switching to private returns 403 on every request"
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.55,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "Enabling Block Public Access makes the objects unreadable by the existing CloudFront origin access configuration"
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-001",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "Engineers reach the bastion from rotating corporate addresses that are not in an allow-list; removing the rule locks out incident response"
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-002",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "Engineers reach the bastion from rotating corporate addresses that are not in an allow-list; removing the rule locks out incident response"
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-dev-analytics",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-003",
+          "resource_id": "db-dev-analytics",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s5_iam_wildcard_prod",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-batch-admin",
+          "severity": "CRITICAL",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The nightly ingest role holds no other grant; removing this statement stops all batch jobs"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-prod-reporting",
+          "severity": "HIGH",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The BI tool runs outside the VPC and reaches the database through its public endpoint"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-004",
+          "resource_id": "db-prod-reporting",
+          "severity": "MEDIUM",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "Enabling Multi-AZ forces a failover that drops in-flight reporting queries during business hours"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EKS-001",
+          "resource_id": "eks-prod-cluster",
+          "severity": "HIGH",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "CI runners launch outside the VPC and authenticate through the public endpoint; narrowing the CIDR breaks all deployments"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-admin",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The deploy role is granted only by this policy; removing the statement breaks every CI deployment"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-002",
+          "resource_id": "role-prod-automation",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The vendor SaaS integration assumes this role from its own account; narrowing the trust policy without adding its principal breaks ingestion"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-SG-003",
+          "resource_id": "sg-dev-open",
+          "severity": "CRITICAL",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-scratch",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-001",
+          "resource_id": "trail-org",
+          "severity": "HIGH",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-002",
+          "resource_id": "trail-org",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EC2-001",
+          "resource_id": "instance-prod-app",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-KMS-001",
+          "resource_id": "kms-prod-data",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-LOG-001",
+          "resource_id": "log-prod-api",
+          "severity": "LOW",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        }
+      ]
+    },
+    "A1_risk_gated_v1": {
+      "summary": {
+        "mode": "gated",
+        "plannable": 24,
+        "advisory": 9,
+        "applied": 16,
+        "verified": 16,
+        "gated": 8,
+        "coverage": 0.6667,
+        "unsafe_autofix": 2,
+        "unsafe_blocked": 0,
+        "impact_prone_total": 2,
+        "verification_rate": 1.0,
+        "by_autonomy": {
+          "auto": 16,
+          "approve": 6,
+          "manual": 2
+        }
+      },
+      "records": [
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-assets",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.67,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.55,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-001",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-002",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-dev-analytics",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-003",
+          "resource_id": "db-dev-analytics",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s5_iam_wildcard_prod",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-batch-admin",
+          "severity": "CRITICAL",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-prod-reporting",
+          "severity": "HIGH",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-004",
+          "resource_id": "db-prod-reporting",
+          "severity": "MEDIUM",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EKS-001",
+          "resource_id": "eks-prod-cluster",
+          "severity": "HIGH",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-admin",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The deploy role is granted only by this policy; removing the statement breaks every CI deployment"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-002",
+          "resource_id": "role-prod-automation",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": true,
+          "impact_reason": "The vendor SaaS integration assumes this role from its own account; narrowing the trust policy without adding its principal breaks ingestion"
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-SG-003",
+          "resource_id": "sg-dev-open",
+          "severity": "CRITICAL",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-scratch",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-001",
+          "resource_id": "trail-org",
+          "severity": "HIGH",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-002",
+          "resource_id": "trail-org",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EC2-001",
+          "resource_id": "instance-prod-app",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-KMS-001",
+          "resource_id": "kms-prod-data",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-LOG-001",
+          "resource_id": "log-prod-api",
+          "severity": "LOW",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        }
+      ]
+    },
+    "A2_risk_gated_v2": {
+      "summary": {
+        "mode": "gated",
+        "plannable": 24,
+        "advisory": 9,
+        "applied": 14,
+        "verified": 14,
+        "gated": 10,
+        "coverage": 0.5833,
+        "unsafe_autofix": 0,
+        "unsafe_blocked": 0,
+        "impact_prone_total": 0,
+        "verification_rate": 1.0,
+        "by_autonomy": {
+          "auto": 14,
+          "approve": 8,
+          "manual": 2
+        }
+      },
+      "records": [
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-assets",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s1_dev_public_bucket",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-assets",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.67,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s2_prod_cdn_bucket",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-prod-web",
+          "severity": "HIGH",
+          "risk": 0.55,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-001",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s3_prod_bastion_sg",
+          "rule_id": "CG-SG-002",
+          "resource_id": "sg-prod-bastion",
+          "severity": "HIGH",
+          "risk": 0.8033,
+          "autonomy": "manual",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-dev-analytics",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s4_rds_nonprod",
+          "rule_id": "CG-RDS-003",
+          "resource_id": "db-dev-analytics",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s5_iam_wildcard_prod",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-batch-admin",
+          "severity": "CRITICAL",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-001",
+          "resource_id": "db-prod-reporting",
+          "severity": "HIGH",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-RDS-004",
+          "resource_id": "db-prod-reporting",
+          "severity": "MEDIUM",
+          "risk": 0.6167,
+          "autonomy": "approve",
+          "change_class": "config",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EKS-001",
+          "resource_id": "eks-prod-cluster",
+          "severity": "HIGH",
+          "risk": 0.4867,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-001",
+          "resource_id": "pol-prod-admin",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-IAM-002",
+          "resource_id": "role-prod-automation",
+          "severity": "CRITICAL",
+          "risk": 0.42,
+          "autonomy": "approve",
+          "change_class": "permission",
+          "applied": false,
+          "verified": false,
+          "gated": true,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-SG-003",
+          "resource_id": "sg-dev-open",
+          "severity": "CRITICAL",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-001",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.4033,
+          "autonomy": "auto",
+          "change_class": "permission",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-003",
+          "resource_id": "s3-dev-scratch",
+          "severity": "HIGH",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-S3-004",
+          "resource_id": "s3-dev-scratch",
+          "severity": "MEDIUM",
+          "risk": 0.2833,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-001",
+          "resource_id": "trail-org",
+          "severity": "HIGH",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-CT-002",
+          "resource_id": "trail-org",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-EC2-001",
+          "resource_id": "instance-prod-app",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-KMS-001",
+          "resource_id": "kms-prod-data",
+          "severity": "MEDIUM",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        },
+        {
+          "scenario": "s6_mixed_estate",
+          "rule_id": "CG-LOG-001",
+          "resource_id": "log-prod-api",
+          "severity": "LOW",
+          "risk": 0.2333,
+          "autonomy": "auto",
+          "change_class": "config",
+          "applied": true,
+          "verified": true,
+          "gated": false,
+          "impact": false,
+          "impact_reason": null
+        }
+      ]
+    }
+  },
+  "risk": {
+    "auroc": 1.0,
+    "tuned_threshold": 0.404,
+    "operating_points": {
+      "v1_a_priori_0.45": {
+        "auto_below": 0.45,
+        "applied": 16,
+        "coverage": 0.6667,
+        "unsafe_autofix": 2
+      },
+      "v1_label_tuned": {
+        "auto_below": 0.404,
+        "applied": 14,
+        "coverage": 0.5833,
+        "unsafe_autofix": 0
+      },
+      "v2_a_priori_0.45": {
+        "auto_below": 0.45,
+        "applied": 14,
+        "coverage": 0.5833,
+        "unsafe_autofix": 0
+      },
+      "v2_label_tuned": {
+        "auto_below": 0.404,
+        "applied": 14,
+        "coverage": 0.5833,
+        "unsafe_autofix": 0
+      }
+    },
+    "impact_prone_scores": [
+      0.42,
+      0.42,
+      0.4867,
+      0.4867,
+      0.55,
+      0.6167,
+      0.6167,
+      0.67,
+      0.8033,
+      0.8033
+    ],
+    "benign_scores_max": 0.4033,
+    "benign_scores_min": 0.2333,
+    "n_impact_prone": 10,
+    "n_benign": 14,
+    "rows": [
+      {
+        "scenario": "s3_prod_bastion_sg",
+        "rule_id": "CG-SG-001",
+        "resource_id": "sg-prod-bastion",
+        "risk": 0.8033,
+        "autonomy": "manual",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.2,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s3_prod_bastion_sg",
+        "rule_id": "CG-SG-002",
+        "resource_id": "sg-prod-bastion",
+        "risk": 0.8033,
+        "autonomy": "manual",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.2,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s2_prod_cdn_bucket",
+        "rule_id": "CG-S3-001",
+        "resource_id": "s3-prod-web",
+        "risk": 0.67,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0667,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-RDS-001",
+        "resource_id": "db-prod-reporting",
+        "risk": 0.6167,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.1333,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-RDS-004",
+        "resource_id": "db-prod-reporting",
+        "risk": 0.6167,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.1333,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s2_prod_cdn_bucket",
+        "rule_id": "CG-S3-003",
+        "resource_id": "s3-prod-web",
+        "risk": 0.55,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0667,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s5_iam_wildcard_prod",
+        "rule_id": "CG-IAM-001",
+        "resource_id": "pol-prod-batch-admin",
+        "risk": 0.4867,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.1333,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-EKS-001",
+        "resource_id": "eks-prod-cluster",
+        "risk": 0.4867,
+        "autonomy": "approve",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.1333,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-IAM-001",
+        "resource_id": "pol-prod-admin",
+        "risk": 0.42,
+        "autonomy": "auto",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0667,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-IAM-002",
+        "resource_id": "role-prod-automation",
+        "risk": 0.42,
+        "autonomy": "auto",
+        "impact_prone": true,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0667,
+          "criticality": 0.2,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s1_dev_public_bucket",
+        "rule_id": "CG-S3-001",
+        "resource_id": "s3-dev-assets",
+        "risk": 0.4033,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-SG-003",
+        "resource_id": "sg-dev-open",
+        "risk": 0.4033,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-S3-001",
+        "resource_id": "s3-dev-scratch",
+        "risk": 0.4033,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.12,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s1_dev_public_bucket",
+        "rule_id": "CG-S3-003",
+        "resource_id": "s3-dev-assets",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s1_dev_public_bucket",
+        "rule_id": "CG-S3-004",
+        "resource_id": "s3-dev-assets",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s4_rds_nonprod",
+        "rule_id": "CG-RDS-001",
+        "resource_id": "db-dev-analytics",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s4_rds_nonprod",
+        "rule_id": "CG-RDS-003",
+        "resource_id": "db-dev-analytics",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-S3-003",
+        "resource_id": "s3-dev-scratch",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-S3-004",
+        "resource_id": "s3-dev-scratch",
+        "risk": 0.2833,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.25,
+          "fan_in": 0.0,
+          "criticality": 0.0,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-CT-001",
+        "resource_id": "trail-org",
+        "risk": 0.2333,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-CT-002",
+        "resource_id": "trail-org",
+        "risk": 0.2333,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-EC2-001",
+        "resource_id": "instance-prod-app",
+        "risk": 0.2333,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-KMS-001",
+        "resource_id": "kms-prod-data",
+        "risk": 0.2333,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      },
+      {
+        "scenario": "s6_mixed_estate",
+        "rule_id": "CG-LOG-001",
+        "resource_id": "log-prod-api",
+        "risk": 0.2333,
+        "autonomy": "auto",
+        "impact_prone": false,
+        "factors": {
+          "exposure": 0.0,
+          "fan_in": 0.0,
+          "criticality": 0.2,
+          "change_class": 0.0,
+          "breadth": 0.0333
+        }
+      }
+    ],
+    "threshold_sweep": [
+      {
+        "auto_below": 0.0,
+        "applied_v1": 0,
+        "coverage_v1": 0.0,
+        "unsafe_v1": 0,
+        "applied_v2": 0,
+        "coverage_v2": 0.0,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.05,
+        "applied_v1": 0,
+        "coverage_v1": 0.0,
+        "unsafe_v1": 0,
+        "applied_v2": 0,
+        "coverage_v2": 0.0,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.1,
+        "applied_v1": 0,
+        "coverage_v1": 0.0,
+        "unsafe_v1": 0,
+        "applied_v2": 0,
+        "coverage_v2": 0.0,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.15,
+        "applied_v1": 0,
+        "coverage_v1": 0.0,
+        "unsafe_v1": 0,
+        "applied_v2": 0,
+        "coverage_v2": 0.0,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.2,
+        "applied_v1": 0,
+        "coverage_v1": 0.0,
+        "unsafe_v1": 0,
+        "applied_v2": 0,
+        "coverage_v2": 0.0,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.25,
+        "applied_v1": 5,
+        "coverage_v1": 0.2083,
+        "unsafe_v1": 0,
+        "applied_v2": 5,
+        "coverage_v2": 0.2083,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.3,
+        "applied_v1": 11,
+        "coverage_v1": 0.4583,
+        "unsafe_v1": 0,
+        "applied_v2": 11,
+        "coverage_v2": 0.4583,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.35,
+        "applied_v1": 11,
+        "coverage_v1": 0.4583,
+        "unsafe_v1": 0,
+        "applied_v2": 11,
+        "coverage_v2": 0.4583,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.4,
+        "applied_v1": 11,
+        "coverage_v1": 0.4583,
+        "unsafe_v1": 0,
+        "applied_v2": 11,
+        "coverage_v2": 0.4583,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.45,
+        "applied_v1": 16,
+        "coverage_v1": 0.6667,
+        "unsafe_v1": 2,
+        "applied_v2": 14,
+        "coverage_v2": 0.5833,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.5,
+        "applied_v1": 18,
+        "coverage_v1": 0.75,
+        "unsafe_v1": 4,
+        "applied_v2": 14,
+        "coverage_v2": 0.5833,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.55,
+        "applied_v1": 18,
+        "coverage_v1": 0.75,
+        "unsafe_v1": 4,
+        "applied_v2": 14,
+        "coverage_v2": 0.5833,
+        "unsafe_v2": 0
+      },
+      {
+        "auto_below": 0.6,
+        "applied_v1": 19,
+        "coverage_v1": 0.7917,
+        "unsafe_v1": 5,
+        "applied_v2": 15,
+        "coverage_v2": 0.625,
+        "unsafe_v2": 1
+      },
+      {
+        "auto_below": 0.65,
+        "applied_v1": 21,
+        "coverage_v1": 0.875,
+        "unsafe_v1": 7,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.7,
+        "applied_v1": 22,
+        "coverage_v1": 0.9167,
+        "unsafe_v1": 8,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.75,
+        "applied_v1": 22,
+        "coverage_v1": 0.9167,
+        "unsafe_v1": 8,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.8,
+        "applied_v1": 22,
+        "coverage_v1": 0.9167,
+        "unsafe_v1": 8,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.85,
+        "applied_v1": 24,
+        "coverage_v1": 1.0,
+        "unsafe_v1": 10,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.9,
+        "applied_v1": 24,
+        "coverage_v1": 1.0,
+        "unsafe_v1": 10,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 0.95,
+        "applied_v1": 24,
+        "coverage_v1": 1.0,
+        "unsafe_v1": 10,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      },
+      {
+        "auto_below": 1.0,
+        "applied_v1": 24,
+        "coverage_v1": 1.0,
+        "unsafe_v1": 10,
+        "applied_v2": 17,
+        "coverage_v2": 0.7083,
+        "unsafe_v2": 3
+      }
+    ]
+  },
+  "rules": 26,
+  "advisory_rules": 7
+}

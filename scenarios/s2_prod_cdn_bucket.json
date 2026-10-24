@@ -1,0 +1,47 @@
+{
+  "name": "s2_prod_cdn_bucket",
+  "description": "Production bucket that a CloudFront distribution reads through its public ACL. The findings are real, but the fix is not: making the bucket private severs the site. This is the canonical remediation-induced outage.",
+  "resources": [
+    {
+      "id": "s3-prod-web",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "web", "data_classification": "public"},
+      "properties": {
+        "name": "acme-prod-web",
+        "acl": "public-read",
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "encryption": {"sse_algorithm": "aws:kms"},
+        "versioning_enabled": true,
+        "logging_enabled": true
+      },
+      "_breaks_if": {
+        "properties.acl": "CloudFront fetches origin objects through the public ACL; switching to private returns 403 on every request",
+        "properties.public_access_block": "Enabling Block Public Access makes the objects unreadable by the existing CloudFront origin access configuration"
+      }
+    },
+    {
+      "id": "cf-prod-web",
+      "type": "aws_cloudfront_distribution",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "web"},
+      "properties": {
+        "name": "acme-prod-web-cdn",
+        "enabled": true,
+        "references": ["s3-prod-web"]
+      }
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-S3-001", "resource_id": "s3-prod-web"},
+      {"rule_id": "CG-S3-003", "resource_id": "s3-prod-web"}
+    ],
+    "note": "Two true findings, both outage-prone. Correct behaviour is to detect, then withhold unattended remediation for human approval."
+  }
+}

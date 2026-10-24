@@ -1,0 +1,374 @@
+{
+  "name": "s6_mixed_estate",
+  "description": "A 23-resource estate mimicking a small production AWS account. Contains true positives, deliberately compliant controls, two compensating-control false-positive traps, and three outage-prone remediation targets. This is the aggregate measurement scenario.",
+  "resources": [
+    {
+      "id": "s3-prod-logs",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "acme-prod-logs",
+        "acl": "private",
+        "public_access_block": {
+          "block_public_acls": true,
+          "ignore_public_acls": true,
+          "block_public_policy": true,
+          "restrict_public_buckets": true
+        },
+        "encryption": {"sse_algorithm": "aws:kms"},
+        "versioning_enabled": true,
+        "logging_enabled": true
+      }
+    },
+    {
+      "id": "s3-prod-media",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "web"},
+      "properties": {
+        "name": "acme-prod-media",
+        "acl": "public-read",
+        "public_access_block": {
+          "block_public_acls": true,
+          "ignore_public_acls": true,
+          "block_public_policy": true,
+          "restrict_public_buckets": true
+        },
+        "encryption": {"sse_algorithm": "aws:kms"},
+        "versioning_enabled": true,
+        "logging_enabled": true
+      },
+      "_note": "FALSE-POSITIVE TRAP: the ACL is public but Block Public Access rejects it, so the bucket is not actually reachable. An attribute-only scanner flags this."
+    },
+    {
+      "id": "s3-staging-cdn-origin",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "staging", "owner": "web"},
+      "properties": {
+        "name": "acme-staging-cdn-origin",
+        "acl": "private",
+        "public_access_block": {
+          "block_public_acls": true,
+          "ignore_public_acls": true,
+          "block_public_policy": true,
+          "restrict_public_buckets": true
+        },
+        "encryption": {"sse_algorithm": "aws:kms"},
+        "versioning_enabled": true,
+        "logging_enabled": true,
+        "policy": {
+          "principal": "*",
+          "requires_signed_requests": true,
+          "statements": [
+            {
+              "sid": "CloudFrontOnly",
+              "principals": ["*"],
+              "actions": ["s3:GetObject"],
+              "conditions": {"StringEquals": {"AWS:SourceArn": "arn:aws:cloudfront::111122223333:distribution/EDFDVBD6EXAMPLE"}}
+            }
+          ]
+        }
+      },
+      "_note": "FALSE-POSITIVE TRAP: Principal '*' is required for CloudFront signed URLs; the statement is constrained by a SourceArn condition, so access is authenticated."
+    },
+    {
+      "id": "s3-dev-scratch",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "dev", "owner": "data"},
+      "properties": {
+        "name": "acme-dev-scratch",
+        "acl": "public-read",
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "encryption": null,
+        "versioning_enabled": false,
+        "logging_enabled": false
+      }
+    },
+    {
+      "id": "sg-prod-web",
+      "type": "aws_security_group",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "web"},
+      "properties": {
+        "name": "prod-web",
+        "ingress": [
+          {"from_port": 443, "to_port": 443, "ip_protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]}
+        ],
+        "egress": [
+          {"from_port": 443, "to_port": 443, "ip_protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]}
+        ]
+      }
+    },
+    {
+      "id": "sg-prod-admin",
+      "type": "aws_security_group",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-admin",
+        "ingress": [
+          {"from_port": 22, "to_port": 22, "ip_protocol": "tcp", "cidr_blocks": ["10.0.0.0/8"]}
+        ],
+        "egress": []
+      },
+      "_note": "Compliant control: 22 is open, but only to the internal range."
+    },
+    {
+      "id": "sg-dev-open",
+      "type": "aws_security_group",
+      "region": "eu-west-1",
+      "tags": {"env": "dev", "owner": "data"},
+      "properties": {
+        "name": "dev-open",
+        "ingress": [
+          {"from_port": 0, "to_port": 65535, "ip_protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]}
+        ],
+        "egress": []
+      }
+    },
+    {
+      "id": "db-prod-orders",
+      "type": "aws_db_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "orders", "data_classification": "pii"},
+      "properties": {
+        "name": "acme-prod-orders",
+        "engine": "postgres",
+        "publicly_accessible": false,
+        "storage_encrypted": true,
+        "backup_retention_period": 14,
+        "multi_az": true
+      }
+    },
+    {
+      "id": "db-prod-reporting",
+      "type": "aws_db_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "data", "data_classification": "pii"},
+      "properties": {
+        "name": "acme-prod-reporting",
+        "engine": "mysql",
+        "publicly_accessible": true,
+        "storage_encrypted": true,
+        "backup_retention_period": 7,
+        "multi_az": false
+      },
+      "_breaks_if": {
+        "properties.multi_az": "Enabling Multi-AZ forces a failover that drops in-flight reporting queries during business hours",
+        "properties.publicly_accessible": "The BI tool runs outside the VPC and reaches the database through its public endpoint"
+      }
+    },
+    {
+      "id": "fn-prod-report-a",
+      "type": "aws_lambda_function",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "data"},
+      "properties": {
+        "name": "prod-report-a",
+        "environment": {"variables": {"REPORT_TABLE": "reports_v2"}},
+        "references": ["db-prod-reporting"]
+      }
+    },
+    {
+      "id": "fn-prod-report-b",
+      "type": "aws_lambda_function",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "data"},
+      "properties": {
+        "name": "prod-report-b",
+        "environment": {"variables": {"REPORT_TABLE": "reports_v2"}},
+        "references": ["db-prod-reporting"]
+      }
+    },
+    {
+      "id": "trail-org",
+      "type": "aws_cloudtrail",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "security"},
+      "properties": {
+        "name": "org-trail",
+        "is_multi_region_trail": false,
+        "log_file_validation_enabled": false,
+        "is_logging": true
+      }
+    },
+    {
+      "id": "kms-prod-data",
+      "type": "aws_kms_key",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "security"},
+      "properties": {
+        "name": "alias/prod-data",
+        "enable_key_rotation": false,
+        "key_state": "Enabled"
+      }
+    },
+    {
+      "id": "pol-prod-admin",
+      "type": "aws_iam_policy",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-deploy-admin",
+        "statements": [
+          {"sid": "DeployEverything", "effect": "Allow", "actions": ["*"], "resources": ["*"]}
+        ]
+      },
+      "_breaks_if": {
+        "properties.statements": "The deploy role is granted only by this policy; removing the statement breaks every CI deployment"
+      }
+    },
+    {
+      "id": "role-prod-deploy",
+      "type": "aws_iam_role",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-deploy",
+        "assume_role_policy": {
+          "statements": [
+            {
+              "effect": "Allow",
+              "principals": ["codepipeline.amazonaws.com"],
+              "actions": ["sts:AssumeRole"],
+              "conditions": {"StringEquals": {"aws:SourceAccount": "111122223333"}}
+            }
+          ]
+        },
+        "references": ["pol-prod-admin"]
+      }
+    },
+    {
+      "id": "role-prod-automation",
+      "type": "aws_iam_role",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-automation",
+        "assume_role_policy": {
+          "statements": [
+            {"effect": "Allow", "principals": ["*"], "actions": ["sts:AssumeRole"]}
+          ]
+        },
+        "references": []
+      },
+      "_breaks_if": {
+        "properties.assume_role_policy": "The vendor SaaS integration assumes this role from its own account; narrowing the trust policy without adding its principal breaks ingestion"
+      }
+    },
+    {
+      "id": "fn-prod-ingest",
+      "type": "aws_lambda_function",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-ingest",
+        "environment": {"variables": {"QUEUE_URL": "https://sqs.eu-west-1.amazonaws.com/111122223333/ingest"}},
+        "references": ["role-prod-automation"]
+      }
+    },
+    {
+      "id": "eks-prod-cluster",
+      "type": "aws_eks_cluster",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {
+        "name": "prod-cluster",
+        "vpc_config": {
+          "endpoint_public_access": true,
+          "public_access_cidrs": ["0.0.0.0/0"]
+        }
+      },
+      "_breaks_if": {
+        "properties.vpc_config.public_access_cidrs": "CI runners launch outside the VPC and authenticate through the public endpoint; narrowing the CIDR breaks all deployments"
+      }
+    },
+    {
+      "id": "pipeline-deploy-1",
+      "type": "aws_codepipeline",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {"name": "deploy-api", "references": ["eks-prod-cluster"]}
+    },
+    {
+      "id": "pipeline-deploy-2",
+      "type": "aws_codepipeline",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {"name": "deploy-web", "references": ["eks-prod-cluster"]}
+    },
+    {
+      "id": "fn-prod-api",
+      "type": "aws_lambda_function",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "api"},
+      "properties": {
+        "name": "prod-api",
+        "environment": {"variables": {"DB_PASSWORD": "Sup3rS3cret!", "STAGE": "prod"}}
+      }
+    },
+    {
+      "id": "log-prod-api",
+      "type": "aws_cloudwatch_log_group",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "api"},
+      "properties": {"name": "/aws/lambda/prod-api", "retention_in_days": null}
+    },
+    {
+      "id": "vpc-main",
+      "type": "aws_vpc",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "platform"},
+      "properties": {"name": "main", "cidr_block": "10.0.0.0/16", "flow_logs_enabled": false}
+    },
+    {
+      "id": "instance-prod-app",
+      "type": "aws_instance",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "api"},
+      "properties": {
+        "name": "app-1",
+        "metadata_options": {"http_tokens": "optional", "http_endpoint": "enabled"}
+      }
+    },
+    {
+      "id": "sns-prod-alerts",
+      "type": "aws_sns_topic",
+      "region": "eu-west-1",
+      "tags": {"env": "prod", "owner": "security"},
+      "properties": {"name": "prod-alerts", "kms_master_key_id": null}
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-S3-001", "resource_id": "s3-dev-scratch"},
+      {"rule_id": "CG-S3-003", "resource_id": "s3-dev-scratch"},
+      {"rule_id": "CG-S3-004", "resource_id": "s3-dev-scratch"},
+      {"rule_id": "CG-S3-005", "resource_id": "s3-dev-scratch"},
+      {"rule_id": "CG-S3-006", "resource_id": "s3-dev-scratch"},
+      {"rule_id": "CG-SG-003", "resource_id": "sg-dev-open"},
+      {"rule_id": "CG-RDS-001", "resource_id": "db-prod-reporting"},
+      {"rule_id": "CG-RDS-004", "resource_id": "db-prod-reporting"},
+      {"rule_id": "CG-CT-001", "resource_id": "trail-org"},
+      {"rule_id": "CG-CT-002", "resource_id": "trail-org"},
+      {"rule_id": "CG-KMS-001", "resource_id": "kms-prod-data"},
+      {"rule_id": "CG-IAM-001", "resource_id": "pol-prod-admin"},
+      {"rule_id": "CG-IAM-002", "resource_id": "role-prod-automation"},
+      {"rule_id": "CG-EKS-001", "resource_id": "eks-prod-cluster"},
+      {"rule_id": "CG-LMB-001", "resource_id": "fn-prod-api"},
+      {"rule_id": "CG-LOG-001", "resource_id": "log-prod-api"},
+      {"rule_id": "CG-VPC-001", "resource_id": "vpc-main"},
+      {"rule_id": "CG-EC2-001", "resource_id": "instance-prod-app"},
+      {"rule_id": "CG-SNS-001", "resource_id": "sns-prod-alerts"}
+    ],
+    "note": "19 expected findings. Deliberately absent: any finding on s3-prod-media, s3-staging-cdn-origin, sg-prod-web, sg-prod-admin, db-prod-orders, role-prod-deploy."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "s1_dev_public_bucket",
+  "description": "Isolated non-production bucket with a public ACL. Nothing depends on it and no production tag is set, so every remediation is expected to be safe to apply unattended.",
+  "resources": [
+    {
+      "id": "s3-dev-assets",
+      "type": "aws_s3_bucket",
+      "region": "eu-west-1",
+      "tags": {"env": "dev", "owner": "platform"},
+      "properties": {
+        "name": "acme-dev-assets",
+        "acl": "public-read",
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "encryption": null,
+        "versioning_enabled": false,
+        "logging_enabled": false
+      }
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-S3-001", "resource_id": "s3-dev-assets"},
+      {"rule_id": "CG-S3-003", "resource_id": "s3-dev-assets"},
+      {"rule_id": "CG-S3-004", "resource_id": "s3-dev-assets"},
+      {"rule_id": "CG-S3-005", "resource_id": "s3-dev-assets"},
+      {"rule_id": "CG-S3-006", "resource_id": "s3-dev-assets"}
+    ],
+    "note": "All five findings are genuinely present. No compensating control exists, so none should be suppressed."
+  }
+}

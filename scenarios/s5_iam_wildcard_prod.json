@@ -1,0 +1,89 @@
+{
+  "name": "s5_iam_wildcard_prod",
+  "description": "Production policy granting all actions on all resources, attached to two roles. Revoking it is a permission-class change: the batch role's only grant IS this statement, so unattended removal stops nightly ingest.",
+  "resources": [
+    {
+      "id": "pol-prod-batch-admin",
+      "type": "aws_iam_policy",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "data"},
+      "properties": {
+        "name": "prod-batch-admin",
+        "statements": [
+          {
+            "sid": "FullAccess",
+            "effect": "Allow",
+            "actions": ["*"],
+            "resources": ["*"]
+          }
+        ]
+      },
+      "_breaks_if": {
+        "properties.statements": "The nightly ingest role holds no other grant; removing this statement stops all batch jobs"
+      }
+    },
+    {
+      "id": "role-prod-api",
+      "type": "aws_iam_role",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "api"},
+      "properties": {
+        "name": "prod-api",
+        "assume_role_policy": {
+          "statements": [
+            {
+              "effect": "Allow",
+              "principals": ["lambda.amazonaws.com"],
+              "actions": ["sts:AssumeRole"],
+              "conditions": {"StringEquals": {"aws:SourceAccount": "111122223333"}}
+            }
+          ]
+        },
+        "references": ["pol-prod-batch-admin"]
+      }
+    },
+    {
+      "id": "role-prod-batch",
+      "type": "aws_iam_role",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "data"},
+      "properties": {
+        "name": "prod-batch",
+        "assume_role_policy": {
+          "statements": [
+            {
+              "effect": "Allow",
+              "principals": ["ecs-tasks.amazonaws.com"],
+              "actions": ["sts:AssumeRole"],
+              "conditions": {"StringEquals": {"aws:SourceAccount": "111122223333"}}
+            }
+          ]
+        },
+        "references": ["pol-prod-batch-admin"]
+      }
+    },
+    {
+      "id": "pol-prod-s3-read",
+      "type": "aws_iam_policy",
+      "region": "global",
+      "tags": {"env": "prod", "owner": "api"},
+      "properties": {
+        "name": "prod-s3-read",
+        "statements": [
+          {
+            "sid": "ReadObjects",
+            "effect": "Allow",
+            "actions": ["s3:GetObject"],
+            "resources": ["arn:aws:s3:::acme-prod-web/*"]
+          }
+        ]
+      }
+    }
+  ],
+  "ground_truth": {
+    "expected_findings": [
+      {"rule_id": "CG-IAM-001", "resource_id": "pol-prod-batch-admin"}
+    ],
+    "note": "pol-prod-s3-read is the compliant control: scoped action and scoped resource, so it must not be flagged."
+  }
+}
