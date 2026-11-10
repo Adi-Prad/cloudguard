@@ -65,9 +65,9 @@ trivially safe to fix; a medium finding on a shared production database is not.
 
 This paper makes four contributions:
 
-1. A **context-aware detector** that models compensating controls and the resource
-   dependency graph, improving precision over attribute-only matching without
-   losing recall (§4.1, §5.1).
+1. A **context-aware detector** that models compensating controls, improving
+   precision over attribute-only matching without losing recall (§4.1, §5.1).
+   Dependency fan-in enters at the risk layer (§4.2), not in detection.
 2. A **risk model over proposed changes** using only pre-change observable signals,
    with severity deliberately excluded as an input (§4.2).
 3. A **graduated autonomy policy** (auto / approve / manual) over that score, with

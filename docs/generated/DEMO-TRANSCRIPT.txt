@@ -1,0 +1,239 @@
+
+  CloudGuard - risk-gated remediation of cloud misconfigurations
+  live demo, all figures computed at run time
+
+1. What you are looking at
+--------------------------
+  A Python research prototype. It reads cloud configuration, decides whether each finding is
+  safe to fix without a human, applies the fix, verifies it, and can undo it.
+
+  The thesis question is not 'can we detect a public bucket?' - scanners do that. It is 'when is
+  it safe to fix one automatically, and how would you prove it?'
+
+  Loaded: 26 detection rules, 6 labelled scenarios, 37 resources total.
+  Every number below is computed as we go, not typed into a slide.
+
+2. The rule pack
+----------------
+  Rules are data, not code: YAML conditions in a sandboxed expression language, each mapped to
+  NIST 800-53, CSA CCM and ATT&CK.
+
+  26 rules across 10 AWS services: s3 6, ec2 6, rds 4, cloudtrail 3, iam 2, kms 1, lambda 1, eks
+  1, logs 1, sns 1.
+  Context-awareness here means reading more than one attribute: a public ACL plus the Block
+  Public Access settings that may already neutralise it, a wildcard principal plus whether
+  requests are signed. 5 rules declare a context-free twin of themselves - that twin is the
+  baseline arm, so the comparison is a line-by-line diff of the same intent rather than two
+  products with different rule sets.
+  The dependency graph is deliberately not used by the detector: it feeds the risk model in
+  section 7. Keeping them apart means detection quality and remediation safety are measured
+  independently.
+  7 rules are deliberately advisory: they detect but never auto-fix.
+
+| rule | severity | change class | baseline twin | detects |
+|---|---|---|---|---|
+| CG-S3-001 | HIGH | permission | yes | S3 bucket ACL grants public read or write |
+| CG-S3-002 | CRITICAL | permission | yes | S3 bucket policy allows any principal without  |
+| CG-S3-003 | HIGH | config | no | S3 Block Public Access is disabled or incomple |
+| CG-S3-004 | MEDIUM | config | no | S3 bucket has no default server-side encryptio |
+| CG-S3-005 | LOW | - | no | S3 bucket versioning is disabled |
+
+  Conditions run in a sandbox with no eval() and no attribute access, because rules are
+  attacker-writable data in a real deployment - a malicious rule must not be able to reach
+  credentials.
+
+3. The scenario corpus
+----------------------
+  Six synthetic estates, each built to exercise one mechanism. Ground truth lives in the file;
+  the detector never sees it.
+
+| scenario | resources | true findings | outage-prone | what it tests |
+|---|---|---|---|---|
+| s1_dev_public_bucket | 1 | 5 | 0 | Isolated non-production bucket with a public |
+| s2_prod_cdn_bucket | 2 | 2 | 1 | Production bucket that a CloudFront distribu |
+| s3_prod_bastion_sg | 4 | 3 | 1 | Production bastion security group open to th |
+| s4_rds_nonprod | 1 | 3 | 0 | Non-production analytics database: publicly  |
+| s5_iam_wildcard_prod | 4 | 1 | 1 | Production policy granting all actions on al |
+| s6_mixed_estate | 25 | 19 | 4 | A 25-resource estate mimicking a small produ |
+
+  Each scenario also declares which changes would cause an outage and why. Those labels are the
+  answer key - and the next section shows they are physically removed before the detector runs.
+
+4. Detection: one production bucket, two findings
+-------------------------------------------------
+  A CloudFront distribution reads through a public ACL. Both findings are true. Fixing either
+  one takes the website down.
+
+  Production bucket that a CloudFront distribution reads through its public ACL. The findings
+  are real, but the fix is not: making the bucket private severs the site. This is the canonical
+  remediation-induced outage.
+
+| severity | rule | resource | evidence | standards |
+|---|---|---|---|---|
+| HIGH | CG-S3-001 | s3-prod-web | properties.acl=public-read | nist_800_53:AC-3, SC-7; csa_ccm_v4_1:DSP, IVS; mitre_attack: |
+| HIGH | CG-S3-003 | s3-prod-web | properties.public_access_block={'block_public_acls': False,  | cis_aws_v5:2.1.4; nist_800_53:AC-3, CM-6; csa_ccm_v4_1:DSP,  |
+
+  Read one finding in full:
+    rule        CG-S3-001 - S3 bucket ACL grants public read or write
+    severity    HIGH
+    evidence    {"properties.acl": "public-read"}
+    standards   {"nist_800_53": ["AC-3", "SC-7"], "csa_ccm_v4_1": ["DSP", "IVS"], "mitre_attack": ["T1530"]}
+    remediation {"change_class": "permission", "actions": [{"kind": "set_attribute", "path": "properties.acl", "value": "private"}]}
+
+  Rationale: A public ACL exposes every object to unauthenticated reads (or writes, which allows
+  content tampering).  Suppressed when all four Block Public Access switches are on, because S3
+  then rejects the public ACL anyway - flagging it would be a false positive that trains
+  operators to ignore the scanner.
+
+5. Why a normal scanner cries wolf
+----------------------------------
+  Same corpus, two engines. The baseline matches single attributes; the context-aware engine
+  also reads the compensating controls that make a bad-looking attribute harmless.
+
+| scenario | context-aware | baseline | baseline-only (false alarms) |
+|---|---|---|---|
+| s1_dev_public_bucket | 5 | 5 | 0 |
+| s2_prod_cdn_bucket | 2 | 2 | 0 |
+| s3_prod_bastion_sg | 3 | 3 | 0 |
+| s4_rds_nonprod | 3 | 4 | 1 |
+| s5_iam_wildcard_prod | 1 | 1 | 0 |
+| s6_mixed_estate | 19 | 23 | 4 |
+
+  Every finding the baseline adds is a false alarm. The concrete cases:
+
+| scenario | rule | resource | what the baseline saw |
+|---|---|---|---|
+| s4_rds_nonprod | CG-RDS-004 | db-dev-analytics | False |
+| s6_mixed_estate | CG-S3-002 | s3-staging-cdn-origin | True |
+| s6_mixed_estate | CG-S3-001 | s3-prod-media | public-read |
+| s6_mixed_estate | CG-SG-001 | sg-dev-open | [{'from_port': 0, 'to_port': 65535, 'i |
+| s6_mixed_estate | CG-SG-002 | sg-dev-open | [{'from_port': 0, 'to_port': 65535, 'i |
+
+  Across the corpus the baseline raises 38 findings against 33 real ones, and every extra is a
+  false positive: a public ACL that Block Public Access already neutralises, or a wildcard
+  principal that signed CloudFront requests require.
+
+6. The answer key is not in the room
+------------------------------------
+  This is the methodological contribution: the evaluation only means something if the system
+  cannot see the labels it is judged against.
+
+    in the file on disk      _breaks_if present: True
+    in the object it scans   _breaks_if present: False
+    keys the detector sees   ['acl', 'encryption', 'logging_enabled', 'name', 'public_access_block', 'versioning_enabled'] ...
+
+  The loader strips every underscore-prefixed key and asserts it did. A unit test re-checks the
+  invariant on every run, because a silent regression here would invalidate every published
+  number.
+  Consequence: the risk scores in the next section are produced without ever having seen which
+  changes cause outages. That is what makes the result a prediction rather than a lookup.
+
+7. Risk of the change, not severity of the finding
+--------------------------------------------------
+  Five observable signals, no labels: exposure, fan-in, environment criticality, change class,
+  breadth. Detection severity is deliberately not an input.
+
+| rule | resource | exposure | fan-in | criticality | change class | breadth | risk |
+|---|---|---|---|---|---|---|---|
+| CG-S3-001 | s3-prod-web | 0.25 | 0.0667 | 0.2 | 0.12 | 0.0333 | 0.670 |
+| CG-S3-003 | s3-prod-web | 0.25 | 0.0667 | 0.2 | 0.0 | 0.0333 | 0.550 |
+
+  CG-S3-001 on s3-prod-web scores 0.670: it is exposed, one production resource depends on it,
+  and it is a permission change. That arithmetic is the whole argument - a HIGH finding on
+  something nothing reads scores far lower.
+
+| rule | resource | risk | autonomy (v1) | autonomy (v2) |
+|---|---|---|---|---|
+| CG-S3-001 | s3-prod-web | 0.670 | approve | approve |
+| CG-S3-003 | s3-prod-web | 0.550 | approve | approve |
+
+  Policy v1 is the weighted score alone. Policy v2 adds one hard floor: never revoke a
+  permission in production without a human, whatever the score says.
+
+  Across the corpus the floor overrides the score on 2 changes:
+
+| scenario | rule | resource | risk | v1 | v2 | outage per truth |
+|---|---|---|---|---|---|---|
+| s6_mixed_estate | CG-IAM-001 | pol-prod-admin | 0.420 | auto | approve | yes |
+| s6_mixed_estate | CG-IAM-002 | role-prod-automation | 0.420 | auto | approve | yes |
+
+  Each sat below the auto threshold, so v1 would have applied it unattended. The ground truth
+  marks 2 of 2 as outage-inducing: the floor costs coverage, not correctness.
+
+  What an ungated auto-fixer does to this estate:
+  It applies 2 of 2 changes. The ground truth marks 2 of them as outage-inducing:
+    - CG-S3-001 on s3-prod-web
+        CloudFront fetches origin objects through the public ACL; switching to private returns
+        403 on every request
+    - CG-S3-003 on s3-prod-web
+        Enabling Block Public Access makes the objects unreadable by the existing CloudFront
+        origin access configuration
+
+  With v2 gating: 0 applied, 2 withheld for a human. The detector still reports both findings -
+  it withholds the fix, not the finding.
+
+8. Apply, verify, roll back
+---------------------------
+  Autonomy is only credible if the change is atomic, verified by re-scan, and reversible. This
+  runs the real executor, not a mock.
+
+  Lowest-risk auto-eligible change in the corpus: CG-CT-001 on trail-org (risk 0.233) in
+  s6_mixed_estate.
+
+    findings before        19
+    is our finding there?  True
+
+    changed                properties.is_multi_region_trail: False -> True
+    applied                True
+    verified by re-scan    True
+    finding now present?   False
+    new findings created   0
+    rolled back            True
+    finding back?          True
+
+  Verification is a re-scan, not an assertion: the engine re-evaluates the rule and also checks
+  whether the change introduced anything new. Rollback restores the snapshotted resource, which
+  is why the executor snapshots before it writes.
+
+9. The measured results
+-----------------------
+  Read from docs/generated/results.json, which eval/harness.py regenerates from scratch in about
+  a second.
+
+| detection arm (n = 33 findings) | precision | recall | F1 | false positives |
+|---|---|---|---|---|
+| context_aware | 1.000 | 1.000 | 1.000 | 0 |
+| attribute_only_baseline | 0.868 | 1.000 | 0.930 | 5 |
+
+| remediation arm | applied | withheld | coverage | unsafe unattended |
+|---|---|---|---|---|
+| A0_naive_ungated | 24 | 0 | 100.0% | 10 |
+| A1_risk_gated_v1 | 16 | 8 | 66.7% | 2 |
+| A2_risk_gated_v2 | 14 | 10 | 58.3% | 0 |
+
+  Risk-score AUROC against the hidden outage labels: 1.0 (10 outage-prone changes vs 14 benign).
+  Every applied change was re-scanned and verified in every arm.
+  The result to defend is RQ4: the structural floor in v2 reaches the same safe operating point
+  as a threshold tuned on the labels - without using any labels. Production never gives you
+  labelled outages to tune against.
+
+10. Why you can trust it
+------------------------
+  The safety claims are executable properties, not prose.
+
+  Examples of what the suite asserts: no finding fires on an inert misconfiguration; no private
+  label key reaches the graph; every applied change is reversible; the harness output is byte-
+  identical across runs.
+
+    python3 -m unittest discover -s tests -t .
+
+  Add --tests to this demo to run the suite inline.
+
+  Then the guided documents:
+    docs/12-demo-guide.md      what to say, and the questions to expect
+    docs/05-system-design.md   how each component works
+    docs/generated/RESULTS.md  the full result tables
+    docs/06-evaluation-plan.md what would make this evidence stronger
+
+  End of demo. Questions to docs/12-demo-guide.md.
+

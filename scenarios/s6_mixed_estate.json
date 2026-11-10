@@ -1,6 +1,6 @@
 {
   "name": "s6_mixed_estate",
-  "description": "A 23-resource estate mimicking a small production AWS account. Contains true positives, deliberately compliant controls, two compensating-control false-positive traps, and three outage-prone remediation targets. This is the aggregate measurement scenario.",
+  "description": "A 25-resource estate mimicking a small production AWS account. Contains true positives, deliberately compliant controls, two compensating-control false-positive traps, and three outage-prone remediation targets. This is the aggregate measurement scenario.",
   "resources": [
     {
       "id": "s3-prod-logs",

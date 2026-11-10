@@ -48,8 +48,7 @@ The literature documents rules, catalogues and agentic workflows for fixing
 findings, but contains no verified measurement of how often automated fixes cause
 outages, whether they can be rolled back, or how autonomy should be gated. This
 project makes three contributions: a **context-aware detector** that models
-compensating controls and the dependency graph, a **risk-scored remediation
-planner** that separates security severity from operational risk and gates
+compensating controls, a **risk-scored remediation planner** that separates security severity from operational risk and gates
 autonomy on that score, and a **reproducible evaluation method** that keeps
 ground-truth impact labels structurally out of the system's sight.
 
@@ -330,8 +329,8 @@ rather than from the finding's severity alone.
 
 ## 4. Research questions
 
-- **RQ1** Does modelling compensating controls and the dependency graph improve
-  detection precision over attribute-only matching, without reducing recall?
+- **RQ1** Does modelling compensating controls improve detection precision over
+  attribute-only matching, without reducing recall?
 - **RQ2** Can a pre-change risk score separate remediations that would cause an
   outage from those that would not?
 - **RQ3** Does autonomy gating reduce unsafe unattended remediation, and what
@@ -731,9 +730,10 @@ a null hypothesis, and a falsification condition.
 
 ## RQ1 — Does context improve detection precision without costing recall?
 
-**Claim.** A detector that models compensating controls and the resource
-dependency graph produces fewer false positives than an attribute-only detector
-applying the same rule intent, while finding the same true issues.
+**Claim.** A detector that models compensating controls produces fewer false
+positives than an attribute-only detector applying the same rule intent, while
+finding the same true issues. (Dependency fan-in is a *risk* signal, used in
+RQ2, not a detection signal.)
 
 **Operationalisation.** Two arms over the same 26-rule pack and the same 6-scenario
 corpus. The only difference is rule conditions: the context arm may consult
@@ -2561,9 +2561,9 @@ trivially safe to fix; a medium finding on a shared production database is not.
 
 This paper makes four contributions:
 
-1. A **context-aware detector** that models compensating controls and the resource
-   dependency graph, improving precision over attribute-only matching without
-   losing recall (§4.1, §5.1).
+1. A **context-aware detector** that models compensating controls, improving
+   precision over attribute-only matching without losing recall (§4.1, §5.1).
+   Dependency fan-in enters at the risk layer (§4.2), not in detection.
 2. A **risk model over proposed changes** using only pre-change observable signals,
    with severity deliberately excluded as an input (§4.2).
 3. A **graduated autonomy policy** (auto / approve / manual) over that score, with

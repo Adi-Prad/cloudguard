@@ -16,8 +16,7 @@ The literature documents rules, catalogues and agentic workflows for fixing
 findings, but contains no verified measurement of how often automated fixes cause
 outages, whether they can be rolled back, or how autonomy should be gated. This
 project makes three contributions: a **context-aware detector** that models
-compensating controls and the dependency graph, a **risk-scored remediation
-planner** that separates security severity from operational risk and gates
+compensating controls, a **risk-scored remediation planner** that separates security severity from operational risk and gates
 autonomy on that score, and a **reproducible evaluation method** that keeps
 ground-truth impact labels structurally out of the system's sight.
 
@@ -58,6 +57,7 @@ python3 -m cloudguard.cli scan scenarios/s2_prod_cdn_bucket.json
 python3 -m cloudguard.cli remediate scenarios/s2_prod_cdn_bucket.json --dry-run
 python3 -m cloudguard.cli remediate scenarios/s2_prod_cdn_bucket.json --policy v2
 
+python3 demo/demo.py --pause                    # guided demo (start here)
 python3 -m unittest discover -s tests -t .       # 72 tests
 python3 eval/harness.py                          # regenerate all results
 ```

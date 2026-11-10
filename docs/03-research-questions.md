@@ -8,9 +8,10 @@ a null hypothesis, and a falsification condition.
 
 ## RQ1 — Does context improve detection precision without costing recall?
 
-**Claim.** A detector that models compensating controls and the resource
-dependency graph produces fewer false positives than an attribute-only detector
-applying the same rule intent, while finding the same true issues.
+**Claim.** A detector that models compensating controls produces fewer false
+positives than an attribute-only detector applying the same rule intent, while
+finding the same true issues. (Dependency fan-in is a *risk* signal, used in
+RQ2, not a detection signal.)
 
 **Operationalisation.** Two arms over the same 26-rule pack and the same 6-scenario
 corpus. The only difference is rule conditions: the context arm may consult

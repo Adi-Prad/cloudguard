@@ -52,8 +52,8 @@ rather than from the finding's severity alone.
 
 ## 4. Research questions
 
-- **RQ1** Does modelling compensating controls and the dependency graph improve
-  detection precision over attribute-only matching, without reducing recall?
+- **RQ1** Does modelling compensating controls improve detection precision over
+  attribute-only matching, without reducing recall?
 - **RQ2** Can a pre-change risk score separate remediations that would cause an
   outage from those that would not?
 - **RQ3** Does autonomy gating reduce unsafe unattended remediation, and what
