@@ -18,8 +18,10 @@ This single file contains every document in the project, in reading order. Each 
 11. **09 - 30-week timeline** — `docs/09-timeline.md`
 12. **10 - Viva preparation** — `docs/10-viva-prep.md`
 13. **11 - Ethics and legal** — `docs/11-ethics-and-legal.md`
-14. **Generated results (reproducible)** — `docs/generated/RESULTS.md`
-15. **Paper draft** — `paper/draft.md`
+14. **12 - Demo guide** — `docs/12-demo-guide.md`
+15. **13 - Plain-English summary** — `docs/13-plain-english-summary.md`
+16. **Generated results (reproducible)** — `docs/generated/RESULTS.md`
+17. **Paper draft** — `paper/draft.md`
 
 
 ---
@@ -2402,9 +2404,300 @@ contribution, more than the lines of code.
 
 ---
 
-<!-- ===== PART 14: docs/generated/RESULTS.md ===== -->
+<!-- ===== PART 14: docs/12-demo-guide.md ===== -->
 
-# PART 14 — Generated results (reproducible)
+# PART 14 — 12 - Demo guide
+
+*Source file: `docs/12-demo-guide.md`*
+
+# Demo guide — showing the prototype to a supervisor
+
+Everything here runs in plain Python 3.10+ with one dependency (PyYAML). No AWS
+account, no credentials, no network access. The demo takes about seven minutes
+uninterrupted, or two minutes if you skip the pauses.
+
+---
+
+## 1. Five minutes before the meeting
+
+```bash
+cd CloudGuard                      # the unzipped project folder
+python3 -m pip install -r requirements.txt
+python3 demo/demo.py --pause       # check it runs; Ctrl-C after section 2
+```
+
+If that works, nothing else needs preparing. If it does not, use
+`docs/generated/DEMO-TRANSCRIPT.txt` instead — it is the same output, captured.
+
+---
+
+## 2. The 90-second version
+
+If she only has time for one thing, say this:
+
+> "Detection is a crowded field — scanners already find public buckets. The open
+> question is whether a machine should be allowed to *fix* one without a human.
+> I built a prototype that scores the operational risk of each proposed change —
+> how exposed the resource is, how many things depend on it, whether it is
+> production, what class of change it is — and gates autonomy on that score.
+> On my six-scenario corpus, an ungated auto-fixer makes 10 changes that the
+> ground truth marks as outage-inducing. With gating and one structural rule —
+> never auto-revoke a permission in production — that number is zero, at a cost
+> of about 40% coverage. Then I checked whether the score was using the answer
+> key. It isn't: the labels are stripped before the detector runs, and a test
+> enforces it."
+
+Then open `python3 demo/demo.py --pause` and walk the ten sections.
+
+---
+
+## 3. The full run, section by section
+
+`--pause` stops between sections; press Enter to continue. Each section prints
+its own explanation, so you can narrate in your own words.
+
+| # | Section | What to say while it runs |
+|---|---|---|
+| 1 | What you are looking at | "It's not a scanner. It's a decision about whether a machine may change production." |
+| 2 | The rule pack | "26 rules, 10 AWS services, each mapped to NIST 800-53, CSA CCM and ATT&CK. Rules are data in a sandbox — rules are attacker-writable in a real deployment." |
+| 3 | The corpus | "Six estates I built to exercise specific mechanisms. Ground truth is in the file, next to the configuration." |
+| 4 | Detection | "Two true findings on a production bucket. Both fixes would take the website down. A detector that only asks 'is this public?' cannot tell you that." |
+| 5 | False positives | "Same rules, with the context removed — that's the baseline arm. It raises 38 findings against 33 real ones. Every extra is a false alarm." |
+| 6 | The leakage boundary | "The answer key is physically removed before scanning. This is the part I'd defend hardest methodologically." |
+| 7 | Risk, not severity | "0.670 for the permission change, 0.550 for the config one — because the bucket is exposed, production, and CloudFront depends on it. Then: ungated, both get applied, and the ground truth says both cause outages." |
+| 8 | Apply / verify / rollback | "The real executor: it snapshots, writes, re-scans to verify, and can restore. Watch the finding disappear and come back." |
+| 9 | Measured results | "Precision 1.000 against 0.868; unsafe unattended changes 10 → 2 → 0; AUROC 1.0." |
+| 10 | Tests | "72 tests. The safety claims are executable, not prose." |
+
+---
+
+## 4. Four numbers worth memorising
+
+| Claim | Number |
+|---|---|
+| Detection precision, context-aware vs baseline | 1.000 vs 0.868 (5 false positives → 0) |
+| Unsafe unattended changes, ungated → gated → floored | 10 → 2 → 0 |
+| Coverage cost of the floor | 100% → 58.3% |
+| Verified changes | every applied change, all three arms (24/24, 16/16, 14/14) |
+
+Say "on my six-scenario synthetic corpus" every time you say a number. It costs
+you nothing and it is the difference between a researcher and a salesperson.
+
+---
+
+## 5. Questions she will probably ask
+
+**"Is this real AWS?"**
+No. The corpus is synthetic fixtures in the shape of AWS configuration. Running
+against real accounts needs adapters that are deliberately out of scope, and the
+evaluation plan (`docs/06-evaluation-plan.md`) has the experiment that would
+extend it. The mechanism is what is being tested, not AWS itself.
+
+**"Why not just use Prowler or Checkov?"**
+They detect. This is about what happens after detection — whether the fix is
+safe to apply unattended, and how you would know. In fact I use them as a
+positioning comparison, not a competitor.
+
+**"Isn't AUROC 1.0 suspicious?"**
+Yes, and say so before she does. With ten impact-prone changes in a corpus I
+designed, perfect separation is a feasibility result: the signals *can* separate
+the classes. It is not a claim about predictive accuracy in the wild. The
+honest framing is in `docs/06-evaluation-plan.md` §4.
+
+**"Where do the risk weights come from?"**
+Hand-set, and declared as fields so they can be swept. The interesting result is
+that a *structural rule* (never auto-revoke a production permission) reaches the
+same safe point as a threshold tuned on the labels — without using any labels.
+That's the transferable idea, because production gives you no labelled outages.
+
+**"How do you know your labels are right?"**
+I don't, fully. They're declared failure modes in fixtures, hand-annotated. That
+is the biggest threat to validity and it's stated in the limitations chapter.
+
+**"What if the fix breaks something you didn't model?"**
+Two defences: verification is a re-scan that also reports *new* findings the
+change introduced, and every change is snapshotted and reversible. Both are
+demonstrated in section 8. Neither covers a dependency the model doesn't know
+about — that's a stated limitation.
+
+**"Why Python?"**
+The artefact is an evaluation vehicle, not a product. Python keeps the rule
+language, the graph and the harness in one readable codebase, and makes the
+experiment reproducible on any machine with no infrastructure.
+
+**"What is actually novel here?"**
+Not the detection rules. The gating policy measured against outage labels, and
+the label-leakage boundary that makes the measurement meaningful.
+
+**"What would you do with three more months?"**
+Stage 1: run the pack over 30 real Terraform repos and hand-annotate 100 findings
+— that attacks the construct-validity objection directly. Then live fault
+injection if time allows. Both are scoped in the timeline.
+
+**"What's the weakest part?"**
+Construct validity, and I'd rather name it than have it found: labels are
+declared, not observed. Week 3 of the timeline exists to shrink that gap.
+
+---
+
+## 6. If something breaks in the room
+
+| Symptom | Fix |
+|---|---|
+| `ModuleNotFoundError: yaml` | `python3 -m pip install -r requirements.txt` |
+| `ModuleNotFoundError: cloudguard` | run from the project root; the demo adds `src/` itself |
+| `SyntaxError` on `match`/`\|` types | Python is older than 3.10 — use 3.10+ |
+| Anything else | open `docs/generated/DEMO-TRANSCRIPT.txt` and talk through it |
+
+The transcript is regenerated whenever you run the demo, so it never drifts from
+the code.
+
+---
+
+## 7. What not to claim
+
+- Not "this reduces outages in real AWS" — it reduces them in a synthetic corpus.
+- Not "AUROC 1.0 means it works" — it means the signals separate these classes.
+- Not "it detects all misconfigurations" — 26 rules, 10 services, scoped.
+- Not "it replaces a CSPM" — it consumes findings; it does not replace scanning.
+
+Every one of those overclaims is the kind of thing an examiner writes down.
+The precise version of each is in `docs/08-thesis-outline.md` §Limitations.
+
+
+---
+
+<!-- ===== PART 15: docs/13-plain-english-summary.md ===== -->
+
+# PART 15 — 13 - Plain-English summary
+
+*Source file: `docs/13-plain-english-summary.md`*
+
+# CloudGuard — the plain-English version
+
+*One page you can hand over before the technical documents.*
+
+---
+
+## The problem
+
+Any company running in the cloud has a long list of settings that are wrong.
+A public storage bucket. A password never rotated. A doorway left open to the
+whole internet. Tools called **scanners** find these — that part is a solved
+problem, and there are dozens of them.
+
+But a scanner is a smoke alarm. It tells you there is smoke. It does not tell you
+whether to open a window or call the fire brigade, and the same smoke means very
+different things in a kitchen and in a room full of computers.
+
+So companies do one of two things. They ignore the list, because it is long and
+full of things that turn out to be harmless. Or they switch on automatic fixing,
+and one day the fix takes the website down — because the storage bucket was
+public *on purpose*, and the thing reading from it was the company's own
+website.
+
+**My project is about that gap: when is it safe to let a machine fix a problem
+without asking a human first — and how would you prove it?**
+
+---
+
+## What I built
+
+Three parts, each doing one job.
+
+**1. A detector that reads more than one line at a time.**
+A normal checker looks at a single setting: "this bucket is public — alarm".
+Mine also looks at the settings that cancel the problem out. If the bucket is
+public but public access is switched off at the account level, nothing is
+actually exposed, so it stays quiet. In my test data that removes five false
+alarms out of thirty-eight — and it finds nothing less than the simple version.
+
+**2. A "will this fix hurt?" calculator.**
+Before changing anything, it scores the change using five facts it can see:
+how exposed the thing is, how many other things depend on it, whether it is
+production, what kind of change it is, and how much it touches. It deliberately
+ignores how *severe* the finding is — a severe problem on something unused is
+safe to fix; a mild one on a shared production database is not.
+
+**3. A gate that decides who is allowed to press the button.**
+High risk means a human reviews it. Low risk and safe means it can go ahead on
+its own. Whatever happens, the change is applied in one step, re-checked by
+scanning again to confirm it worked and broke nothing new, and can be undone.
+
+---
+
+## The demo, in six sentences
+
+1. It loads a set of six small, fake cloud setups I wrote by hand, each with the
+   right answers stored next to it.
+2. It scans one of them: a public storage bucket that a website reads from.
+   Two real problems — and fixing either one takes the website down.
+3. It shows the simple checker raising five false alarms across all six setups,
+   and mine raising none.
+4. It shows the answer key being physically removed before scanning, so the
+   system cannot cheat.
+5. It scores the change, shows what an ungated automatic fixer would have done
+   (both changes applied, two outages), and then what the gate does instead
+   (zero applied, both sent for review, both still reported as problems).
+6. It applies one safe change, verifies it, undoes it, and shows the problem
+   coming back.
+
+---
+
+## The one number to remember
+
+Without the gate, the automatic fixer made **10 changes that my test data says
+would cause an outage**. With the risk gate: **2**. With one extra rule — never
+automatically remove a permission in production, whatever the score says —
+**zero**.
+
+It does fix slightly less: 14 of the 24 changes instead of all of them. But
+nothing it declines to do automatically was something that needed doing
+automatically. That trade — a little less automation, no outages — is the whole
+argument.
+
+---
+
+## Why you can believe it, and where the limits are
+
+**Why it can be believed.** The scoring never sees which changes cause outages.
+The labels are stripped out before the system runs, and an automatic check fails
+the build if they ever leak back in. Seventy-two automated checks cover the
+safety claims, including that every applied change can be reversed.
+
+**Where the limits are.** This runs on setups I wrote myself, not a real company's
+cloud. There are only ten outage-prone cases, so the perfect score is a sign the
+idea works, not proof it works everywhere. The five weights in the calculator are
+my judgement, not fitted to data. Every one of these is written down in the
+limitations section, and the plan for closing them is in the evaluation plan.
+
+---
+
+## The words that will come up
+
+| Word | What it means here |
+|---|---|
+| **Scanner** | A tool that finds bad settings. Mine doesn't replace one; it decides what to do about what a scanner finds. |
+| **Remediation** | The fix for a finding. |
+| **False positive** | An alarm about something that turns out to be harmless — the reason people stop reading scanner reports. |
+| **Precision / recall** | Precision: of the alarms raised, how many were real. Recall: of the real problems, how many were caught. Mine raises no false alarms and still catches everything. |
+| **AUROC** | A single score for "how well does this ranking separate dangerous changes from safe ones". 1.0 is perfect, 0.5 is a coin toss. Mine is 1.0 on ten dangerous cases — good news, small sample. |
+| **Autonomy / gating** | Whether the machine is allowed to act alone, and the rule that decides it. |
+
+---
+
+## What I would do with more time
+
+Run the same checks against thirty real cloud projects from GitHub, labelled by
+hand. That is the one experiment that turns "it works on my test setups" into
+"it works on other people's too".
+
+
+---
+
+<!-- ===== PART 16: docs/generated/RESULTS.md ===== -->
+
+# PART 16 — Generated results (reproducible)
 
 *Source file: `docs/generated/RESULTS.md`*
 
@@ -2488,9 +2781,9 @@ Threshold sweep (auto-apply below t):
 
 ---
 
-<!-- ===== PART 15: paper/draft.md ===== -->
+<!-- ===== PART 17: paper/draft.md ===== -->
 
-# PART 15 — Paper draft
+# PART 17 — Paper draft
 
 *Source file: `paper/draft.md`*
 
