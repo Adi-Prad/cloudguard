@@ -1,6 +1,6 @@
 # CloudGuard - Complete Documentation Set
 Cloud Misconfiguration Detection and Automated Remediation  
-Final-year research project. Generated 2026-10-24.
+Final-year research project. Generated 2026-11-10.
 
 This single file contains every document in the project, in reading order. Each part is separated by a horizontal rule and starts with its original filename.
 
@@ -2417,6 +2417,46 @@ account, no credentials, no network access. The demo takes about seven minutes
 uninterrupted, or two minutes if you skip the pauses.
 
 ---
+
+## 0. The easiest way: double-click a file
+
+You do not need VS Code, an editor, or any commands. In the project folder
+there are three launchers — pick the one for your computer:
+
+| Your computer | Double-click this file |
+|---|---|
+| Windows | `run-demo.bat` |
+| Mac | `run-demo.command` |
+| Linux | `run-demo.sh` (or type `bash run-demo.sh`) |
+
+A black window opens, the demo prints section 1, and waits. Press **Enter** in
+that window to move to the next section. If something is missing — Python, or
+the one dependency — the window tells you what to install and stays open so you
+can read it, instead of closing on you.
+
+Two things that catch people on a Mac: if double-clicking `run-demo.command`
+does nothing, right-click it → **Open** → **Open** (macOS blocks downloaded
+files the first time). And the demo must stay in the folder it came in — the
+launchers look for the rules and test data next to them.
+
+## 0b. If you would rather use VS Code
+
+1. **File → Open Folder…** and choose the CloudGuard folder.
+2. **View → Terminal** (or ``Ctrl+` ``). A terminal opens already inside the project.
+3. Type this and press Enter:
+
+   ```bash
+   python demo/demo.py --pause        # Windows
+   python3 demo/demo.py --pause       # Mac / Linux
+   ```
+
+Do not use the ▶ Run button: it runs without `--pause`, so all ten sections
+scroll past before you can say anything.
+
+## 0c. If nothing will run at all
+
+Open `docs/generated/DEMO-TRANSCRIPT.txt`. It is the exact output of the demo,
+captured, 239 lines. You can present from it and skip the computer entirely.
 
 ## 1. Five minutes before the meeting
 

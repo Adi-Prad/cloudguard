@@ -69,11 +69,15 @@ def banner(n: int, title: str, kicker: str = "") -> None:
 
 
 def pause() -> None:
+    global PAUSE
     if not PAUSE:
         return
     try:
         input(c("\n  [press enter] ", "2"))
-    except (EOFError, KeyboardInterrupt):
+    except EOFError:
+        # No keyboard attached (piped input, some IDE consoles): just run on.
+        PAUSE = False
+    except KeyboardInterrupt:
         print()
         sys.exit(0)
 
