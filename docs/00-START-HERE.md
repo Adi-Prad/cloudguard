@@ -79,7 +79,6 @@ it `approve`, not `auto`. That number is the thesis.
    work remaining.
 6. **`08-thesis-outline.md`**, chapter-by-chapter, with word budgets.
 7. **`09-timeline.md`**, 30 weeks, with the critical path marked.
-8. **`10-viva-prep.md`**, 20 likely questions with drafted answers.
 
 ## 5. What is genuinely done vs. what is a stub
 
