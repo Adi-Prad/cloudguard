@@ -51,7 +51,7 @@ as TP/FP.
 configurations, which is the single biggest threat to RQ1.
 
 **Deliverable:** precision on real IaC; a table of the false positives you find and
-the rule change each implies. Expect to find some, that is the result, not a
+the rule change each implies. Expect to find some; that is the result, not a
 failure. Report rule revisions as an artefact contribution.
 
 **Cost/risk:** `terraform plan` on arbitrary repos can attempt provider
@@ -71,7 +71,7 @@ and unambiguous).
 "observed outage"?
 
 **Deliverable:** an agreement table, declared vs. observed, per scenario. If all
-four agree, that is a meaningful (if small) validation. If any disagree, you have
+four agree; that is a meaningful (if small) validation. If any disagree, you have
 found a defect in the labelling method, which is a more interesting paper.
 
 **Safety:** dedicated account, budget alarm, no production data, tear down with

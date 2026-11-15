@@ -228,7 +228,7 @@ it `approve`, not `auto`. That number is the thesis.
 
 ## 5. What is genuinely done vs. what is a stub
 
-**Done and verified** (you can demo it, it is tested):
+**Done and verified** (you can demo it; it is tested):
 detection over a normalised model, 26 rules with standards mappings, the sandboxed
 policy language with 72 passing tests, risk scoring, autonomy gating, execution
 with atomic rollback, post-change verification, the evaluation harness, and the
@@ -615,7 +615,7 @@ Plans: Hobby free for non-commercial use, ~30+ services; Base ~$39/mo annual,
 image from March 2026 with plan-based access, and the GitHub repository is
 archived/read-only.
 → **Consequence for this project:** a local simulation with a normalised resource
-model is not a shortcut, it is the only way to get a *reproducible* result without
+model is not a shortcut; it is the only way to get a *reproducible* result without
 paid, live accounts. Say this explicitly; it converts a limitation into a
 justified design decision.
 
@@ -660,11 +660,11 @@ of this review:
 | | Detection | Remediation | Safety gating | Measured impact labels |
 |---|---|---|---|---|
 | Prowler / Checkov / ScoutSuite | yes | no | (|) |
-| Cloud Custodian | yes | **yes** | no (match → act) |, |
-| AWS Config remediation | yes | yes | rule-type gated |, |
+| Cloud Custodian | yes | **yes** | no (match → act) | - |
+| AWS Config remediation | yes | yes | rule-type gated | - |
 | van Ede et al. 2022 | yes (graph) | no | (|) |
-| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no |, |
-| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no |, |
+| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no | - |
+| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no | - |
 | **This work** | yes (**context-aware**) | yes | **yes (risk-scored, 3 levels)** | **yes (structural separation)** |
 
 ## 12. Citation-hygiene checklist
@@ -997,7 +997,7 @@ therefore splits state from labels:
 `scenario.load()` strips every `_`-prefixed key before building the graph and
 **asserts** that none survived; `tests/test_scenarios.py` re-checks the invariant
 for every scenario, and rejects any unexpected private key. The remediation code
-receives a `CloudGraph` and cannot reach `Scenario.breaks_if`, it is a different
+receives a `CloudGraph` and cannot reach `Scenario.breaks_if`; it is a different
 object, held by the harness.
 
 This matters because the obvious failure mode in remediation research is a
@@ -1115,7 +1115,7 @@ git diff --stat docs/generated/              # must be empty on a clean checkout
 Determinism: no randomness anywhere (no `random`, no sampling, no clock reads in
 the measurement path); iteration order is insertion order from JSON; plans are
 sorted by a stable key. Running the harness twice must produce byte-identical
-output. Verify this before you submit and mention it in the chapter, it is a
+output. Verify this before you submit and mention it in the chapter; it is a
 cheap, credible reproducibility claim.
 
 ## 9. What would make you abandon the claim
@@ -1226,7 +1226,7 @@ code execution waiting to happen. `cloudguard/policy.py` therefore parses with
 That last point was not true in the first draft: calls were validated at
 evaluation. Two tests (`test_rejects_call_to_unknown_function`,
 `test_rejects_indirect_call`) caught it, and the check moved into
-`compile_expression`. Keep that story, it is a concrete example of the test suite
+`compile_expression`. Keep that story; it is a concrete example of the test suite
 finding a security defect, which is exactly what an examiner wants to hear.
 
 ### Why `naive_condition`?
@@ -1410,7 +1410,7 @@ as TP/FP.
 configurations, which is the single biggest threat to RQ1.
 
 **Deliverable:** precision on real IaC; a table of the false positives you find and
-the rule change each implies. Expect to find some, that is the result, not a
+the rule change each implies. Expect to find some; that is the result, not a
 failure. Report rule revisions as an artefact contribution.
 
 **Cost/risk:** `terraform plan` on arbitrary repos can attempt provider
@@ -1430,7 +1430,7 @@ and unambiguous).
 "observed outage"?
 
 **Deliverable:** an agreement table, declared vs. observed, per scenario. If all
-four agree, that is a meaningful (if small) validation. If any disagree, you have
+four agree; that is a meaningful (if small) validation. If any disagree, you have
 found a defect in the labelling method, which is a more interesting paper.
 
 **Safety:** dedicated account, budget alarm, no production data, tear down with
@@ -1533,8 +1533,8 @@ any AWS API with a stolen credential, cannot break cryptography.
 | Identity | Privilege escalation | `Action:*` on `Resource:*`; wildcard trust policy | [T1098.001](https://attack.mitre.org/techniques/T1098/001/) |
 | Database | Direct attack surface | publicly accessible RDS | [T1078.004](https://attack.mitre.org/techniques/T1078/004/) |
 | Detection | Evade audit | CloudTrail single-region / not logging / validation off | [T1580](https://attack.mitre.org/techniques/T1580/) |
-| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation |, |
-| Recovery | Destructive attack | no backups, no versioning |, |
+| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation | - |
+| Recovery | Destructive attack | no backups, no versioning | - |
 
 **Explicitly not covered by TM-A:**
 
@@ -1591,7 +1591,7 @@ supply-chain attack on the rule pack's distribution.
 | Multi-step attack-path detection | A research project on its own (CloudLens) | Compositional risk unaddressed |
 | LLM-generated remediation | Evaluated prior work is thin (one IEEE Access paper whose evaluation could not be verified) | Fix quality limited to declared actions |
 | User study of operator trust | Needs ethics approval and participants | Acceptance of the gate untested |
-| Performance/cost benchmarking | Not the research question; the workload is trivially small |, |
+| Performance/cost benchmarking | Not the research question; the workload is trivially small | - |
 
 ### Scope creep alarm
 
@@ -1614,7 +1614,7 @@ Write these down and defend them; every one is load-bearing.
 
 1. **A1** The normalised graph faithfully represents the provider's configuration
    for the attributes used. (Fixture adapter: true by construction. Live adapter:
-   an untested assumption, this is why no live claims are made.)
+   an untested assumption; this is why no live claims are made.)
 2. **A2** Tag-based criticality (`env`, `data_classification`) is present and
    trustworthy. In real accounts it frequently is not; a missing tag silently
    lowers risk to the non-production band. **This is a real weakness** and should
@@ -1927,7 +1927,7 @@ first thing to cut if you slip.
 |---|---|---|---|
 | 23 | 29 Mar | Red-team your own thesis: answer every question in `10-viva-prep.md` in writing. | **[D]** Written answers |
 | 24 | 5 Apr | Proofread, references, figure numbering, table of contents. Reproduction test on a clean checkout. | **[D]** Camera-ready |
-| 25 | 12 Apr | Buffer week. You will need it. |, |
+| 25 | 12 Apr | Buffer week. You will need it. | - |
 | 26 | 19 Apr | **Submit.** | **[G]** Submission |
 | 27 to 28 | May | Viva: 3-minute demo rehearsed 5×, 20 questions answered aloud, one slide per contribution. | **[G]** Viva |
 
@@ -1960,7 +1960,7 @@ if Stage 1 slips. That is why the artefact was built first.
 | Terraform plan fails on many repos | High | Low | Exclude and count exclusions; `-refresh=false`, pinned providers, no credentials |
 | Losing the write-up to perfectionism in the code | High | High | Code freeze at end of week 12 except for bug fixes |
 | Numbers drift between runs | Low | High | Deterministic harness; `git diff --stat docs/generated/` must be empty |
-| Illness / personal disruption |, | High | Buffer week 25 exists for this; protect it |
+| Illness / personal disruption | - | High | Buffer week 25 exists for this; protect it |
 
 ---
 
@@ -2423,7 +2423,7 @@ uninterrupted, or two minutes if you skip the pauses.
 ## 0. The easiest way: double-click a file
 
 You do not need VS Code, an editor, or any commands. In the project folder
-there are three launchers, pick the one for your computer:
+there are three launchers. Pick the one for your computer:
 
 | Your computer | Double-click this file |
 |---|---|

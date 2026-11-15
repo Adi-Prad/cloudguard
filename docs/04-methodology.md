@@ -71,7 +71,7 @@ therefore splits state from labels:
 `scenario.load()` strips every `_`-prefixed key before building the graph and
 **asserts** that none survived; `tests/test_scenarios.py` re-checks the invariant
 for every scenario, and rejects any unexpected private key. The remediation code
-receives a `CloudGraph` and cannot reach `Scenario.breaks_if`, it is a different
+receives a `CloudGraph` and cannot reach `Scenario.breaks_if`; it is a different
 object, held by the harness.
 
 This matters because the obvious failure mode in remediation research is a
@@ -189,7 +189,7 @@ git diff --stat docs/generated/              # must be empty on a clean checkout
 Determinism: no randomness anywhere (no `random`, no sampling, no clock reads in
 the measurement path); iteration order is insertion order from JSON; plans are
 sorted by a stable key. Running the harness twice must produce byte-identical
-output. Verify this before you submit and mention it in the chapter, it is a
+output. Verify this before you submit and mention it in the chapter; it is a
 cheap, credible reproducibility claim.
 
 ## 9. What would make you abandon the claim

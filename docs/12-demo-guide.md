@@ -9,7 +9,7 @@ uninterrupted, or two minutes if you skip the pauses.
 ## 0. The easiest way: double-click a file
 
 You do not need VS Code, an editor, or any commands. In the project folder
-there are three launchers, pick the one for your computer:
+there are three launchers. Pick the one for your computer:
 
 | Your computer | Double-click this file |
 |---|---|

@@ -27,8 +27,8 @@ any AWS API with a stolen credential, cannot break cryptography.
 | Identity | Privilege escalation | `Action:*` on `Resource:*`; wildcard trust policy | [T1098.001](https://attack.mitre.org/techniques/T1098/001/) |
 | Database | Direct attack surface | publicly accessible RDS | [T1078.004](https://attack.mitre.org/techniques/T1078/004/) |
 | Detection | Evade audit | CloudTrail single-region / not logging / validation off | [T1580](https://attack.mitre.org/techniques/T1580/) |
-| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation |, |
-| Recovery | Destructive attack | no backups, no versioning |, |
+| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation | - |
+| Recovery | Destructive attack | no backups, no versioning | - |
 
 **Explicitly not covered by TM-A:**
 
@@ -85,7 +85,7 @@ supply-chain attack on the rule pack's distribution.
 | Multi-step attack-path detection | A research project on its own (CloudLens) | Compositional risk unaddressed |
 | LLM-generated remediation | Evaluated prior work is thin (one IEEE Access paper whose evaluation could not be verified) | Fix quality limited to declared actions |
 | User study of operator trust | Needs ethics approval and participants | Acceptance of the gate untested |
-| Performance/cost benchmarking | Not the research question; the workload is trivially small |, |
+| Performance/cost benchmarking | Not the research question; the workload is trivially small | - |
 
 ### Scope creep alarm
 
@@ -108,7 +108,7 @@ Write these down and defend them; every one is load-bearing.
 
 1. **A1** The normalised graph faithfully represents the provider's configuration
    for the attributes used. (Fixture adapter: true by construction. Live adapter:
-   an untested assumption, this is why no live claims are made.)
+   an untested assumption; this is why no live claims are made.)
 2. **A2** Tag-based criticality (`env`, `data_classification`) is present and
    trustworthy. In real accounts it frequently is not; a missing tag silently
    lowers risk to the non-production band. **This is a real weakness** and should

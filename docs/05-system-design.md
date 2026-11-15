@@ -85,7 +85,7 @@ code execution waiting to happen. `cloudguard/policy.py` therefore parses with
 That last point was not true in the first draft: calls were validated at
 evaluation. Two tests (`test_rejects_call_to_unknown_function`,
 `test_rejects_indirect_call`) caught it, and the check moved into
-`compile_expression`. Keep that story, it is a concrete example of the test suite
+`compile_expression`. Keep that story; it is a concrete example of the test suite
 finding a security defect, which is exactly what an examiner wants to hear.
 
 ### Why `naive_condition`?

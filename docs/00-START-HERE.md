@@ -83,7 +83,7 @@ it `approve`, not `auto`. That number is the thesis.
 
 ## 5. What is genuinely done vs. what is a stub
 
-**Done and verified** (you can demo it, it is tested):
+**Done and verified** (you can demo it; it is tested):
 detection over a normalised model, 26 rules with standards mappings, the sandboxed
 policy language with 72 passing tests, risk scoring, autonomy gating, execution
 with atomic rollback, post-change verification, the evaluation harness, and the

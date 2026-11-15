@@ -218,7 +218,7 @@ Plans: Hobby free for non-commercial use, ~30+ services; Base ~$39/mo annual,
 image from March 2026 with plan-based access, and the GitHub repository is
 archived/read-only.
 → **Consequence for this project:** a local simulation with a normalised resource
-model is not a shortcut, it is the only way to get a *reproducible* result without
+model is not a shortcut; it is the only way to get a *reproducible* result without
 paid, live accounts. Say this explicitly; it converts a limitation into a
 justified design decision.
 
@@ -263,11 +263,11 @@ of this review:
 | | Detection | Remediation | Safety gating | Measured impact labels |
 |---|---|---|---|---|
 | Prowler / Checkov / ScoutSuite | yes | no | (|) |
-| Cloud Custodian | yes | **yes** | no (match → act) |, |
-| AWS Config remediation | yes | yes | rule-type gated |, |
+| Cloud Custodian | yes | **yes** | no (match → act) | - |
+| AWS Config remediation | yes | yes | rule-type gated | - |
 | van Ede et al. 2022 | yes (graph) | no | (|) |
-| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no |, |
-| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no |, |
+| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no | - |
+| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no | - |
 | **This work** | yes (**context-aware**) | yes | **yes (risk-scored, 3 levels)** | **yes (structural separation)** |
 
 ## 12. Citation-hygiene checklist

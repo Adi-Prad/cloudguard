@@ -77,7 +77,7 @@ first thing to cut if you slip.
 |---|---|---|---|
 | 23 | 29 Mar | Red-team your own thesis: answer every question in `10-viva-prep.md` in writing. | **[D]** Written answers |
 | 24 | 5 Apr | Proofread, references, figure numbering, table of contents. Reproduction test on a clean checkout. | **[D]** Camera-ready |
-| 25 | 12 Apr | Buffer week. You will need it. |, |
+| 25 | 12 Apr | Buffer week. You will need it. | - |
 | 26 | 19 Apr | **Submit.** | **[G]** Submission |
 | 27 to 28 | May | Viva: 3-minute demo rehearsed 5×, 20 questions answered aloud, one slide per contribution. | **[G]** Viva |
 
@@ -110,7 +110,7 @@ if Stage 1 slips. That is why the artefact was built first.
 | Terraform plan fails on many repos | High | Low | Exclude and count exclusions; `-refresh=false`, pinned providers, no credentials |
 | Losing the write-up to perfectionism in the code | High | High | Code freeze at end of week 12 except for bug fixes |
 | Numbers drift between runs | Low | High | Deterministic harness; `git diff --stat docs/generated/` must be empty |
-| Illness / personal disruption |, | High | Buffer week 25 exists for this; protect it |
+| Illness / personal disruption | - | High | Buffer week 25 exists for this; protect it |
 
 ---
 
