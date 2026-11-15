@@ -558,7 +558,6 @@ def section_tests(opts) -> None:
     print()
     print(c("  If you want to read further:", "1"))
     for line in (
-        "docs/12-demo-guide.md: what to say at each section, and the questions to expect",
         "docs/05-system-design.md: how each component works",
         "docs/generated/RESULTS.md: the full result tables",
         "docs/06-evaluation-plan.md: what would make this evidence stronger",
@@ -600,7 +599,7 @@ def main(argv=None) -> int:
     section_tests(opts)
 
     print()
-    print(c("  That is the end of the demo. The questions I expect come up are in the guide.", "36"))
+    print(c("  That is the end of the demo.", "36"))
     print()
     return 0
 

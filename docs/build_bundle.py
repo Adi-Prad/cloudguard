@@ -26,7 +26,6 @@ PARTS = [
     ("docs/09-timeline.md", "09 - 30-week timeline"),
     ("docs/10-viva-prep.md", "10 - Viva preparation"),
     ("docs/11-ethics-and-legal.md", "11 - Ethics and legal"),
-    ("docs/12-demo-guide.md", "12 - Demo guide"),
     ("docs/13-plain-english-summary.md", "13 - Plain-English summary"),
     ("docs/generated/RESULTS.md", "Generated results (reproducible)"),
     ("paper/draft.md", "Paper draft"),
