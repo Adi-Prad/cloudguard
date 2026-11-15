@@ -19,8 +19,8 @@ filename.
 9. **07 - Threat model and scope** - `docs/07-threat-model-and-scope.md`
 10. **08 - Thesis outline** - `docs/08-thesis-outline.md`
 11. **09 - 30-week timeline** - `docs/09-timeline.md`
-12. **11 - Ethics and legal** - `docs/11-ethics-and-legal.md`
-13. **13 - Plain-English summary** - `docs/13-plain-english-summary.md`
+12. **10 - Ethics and legal** - `docs/10-ethics-and-legal.md`
+13. **11 - Plain-English summary** - `docs/11-plain-english-summary.md`
 14. **Generated results (reproducible)** - `docs/generated/RESULTS.md`
 15. **Paper draft** - `paper/draft.md`
 
@@ -259,7 +259,7 @@ that would extend it".
    is weaker, keep theirs; if stronger, tell your supervisor why.
 2. Get the supervisor to sign off the **scope boundary** in `07-threat-model-and-scope.md`
    §Out of scope. Scope creep is the main way this project fails.
-3. Register the project title and ethics position (`11-ethics-and-legal.md`).
+3. Register the project title and ethics position (`10-ethics-and-legal.md`).
 4. Re-run `eval/harness.py` yourself and confirm the numbers in
    `docs/generated/RESULTS.md`. Never submit a number you have not reproduced.
 5. Do the month-1 item in `09-timeline.md`: annotate five *real* Terraform
@@ -1431,7 +1431,7 @@ four agree; that is a meaningful (if small) validation. If any disagree, you hav
 found a defect in the labelling method, which is a more interesting paper.
 
 **Safety:** dedicated account, budget alarm, no production data, tear down with
-`terraform destroy` in the same session. See `11-ethics-and-legal.md`.
+`terraform destroy` in the same session. See `10-ethics-and-legal.md`.
 
 ### Stage 3, Do operators accept the gate? (optional, no cloud cost)
 
@@ -1975,11 +1975,11 @@ evidence. Ten minutes a week, enormous payoff.
 
 ---
 
-<!-- ===== PART 12: docs/11-ethics-and-legal.md ===== -->
+<!-- ===== PART 12: docs/10-ethics-and-legal.md ===== -->
 
-# PART 12: 11 - Ethics and legal
+# PART 12: 10 - Ethics and legal
 
-*Source file: `docs/11-ethics-and-legal.md`*
+*Source file: `docs/10-ethics-and-legal.md`*
 
 # Ethics, legal and academic integrity
 
@@ -2149,11 +2149,11 @@ contribution, more than the lines of code.
 
 ---
 
-<!-- ===== PART 13: docs/13-plain-english-summary.md ===== -->
+<!-- ===== PART 13: docs/11-plain-english-summary.md ===== -->
 
-# PART 13: 13 - Plain-English summary
+# PART 13: 11 - Plain-English summary
 
-*Source file: `docs/13-plain-english-summary.md`*
+*Source file: `docs/11-plain-english-summary.md`*
 
 # CloudGuard, the plain-English version
 

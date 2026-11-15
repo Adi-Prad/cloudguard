@@ -75,7 +75,7 @@ four agree; that is a meaningful (if small) validation. If any disagree, you hav
 found a defect in the labelling method, which is a more interesting paper.
 
 **Safety:** dedicated account, budget alarm, no production data, tear down with
-`terraform destroy` in the same session. See `11-ethics-and-legal.md`.
+`terraform destroy` in the same session. See `10-ethics-and-legal.md`.
 
 ### Stage 3, Do operators accept the gate? (optional, no cloud cost)
 

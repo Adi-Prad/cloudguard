@@ -24,8 +24,8 @@ PARTS = [
     ("docs/07-threat-model-and-scope.md", "07 - Threat model and scope"),
     ("docs/08-thesis-outline.md", "08 - Thesis outline"),
     ("docs/09-timeline.md", "09 - 30-week timeline"),
-    ("docs/11-ethics-and-legal.md", "11 - Ethics and legal"),
-    ("docs/13-plain-english-summary.md", "13 - Plain-English summary"),
+    ("docs/10-ethics-and-legal.md", "10 - Ethics and legal"),
+    ("docs/11-plain-english-summary.md", "11 - Plain-English summary"),
     ("docs/generated/RESULTS.md", "Generated results (reproducible)"),
     ("paper/draft.md", "Paper draft"),
 ]

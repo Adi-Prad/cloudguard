@@ -116,7 +116,7 @@ that would extend it".
    is weaker, keep theirs; if stronger, tell your supervisor why.
 2. Get the supervisor to sign off the **scope boundary** in `07-threat-model-and-scope.md`
    §Out of scope. Scope creep is the main way this project fails.
-3. Register the project title and ethics position (`11-ethics-and-legal.md`).
+3. Register the project title and ethics position (`10-ethics-and-legal.md`).
 4. Re-run `eval/harness.py` yourself and confirm the numbers in
    `docs/generated/RESULTS.md`. Never submit a number you have not reproduced.
 5. Do the month-1 item in `09-timeline.md`: annotate five *real* Terraform
