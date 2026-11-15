@@ -1,4 +1,4 @@
-# START HERE — the guided tour
+# START HERE, the guided tour
 
 This document is the walkthrough. Read it top to bottom once; it tells you what
 exists, why it exists in that form, and what to do next. Everything else in
@@ -8,7 +8,7 @@ exists, why it exists in that form, and what to do next. Everything else in
 
 ## 1. What you were given, and why it is shaped this way
 
-Your topic — *Cloud Misconfiguration Detection and Automated Remediation* — has a
+Your topic (*Cloud Misconfiguration Detection and Automated Remediation*) has a
 trap in it. The first half is a well-trodden problem with a dozen mature tools.
 If you build "a scanner that finds public buckets", you will be marked on
 engineering, not research, and an examiner will ask "what is new here?".
@@ -52,8 +52,8 @@ python3 -m cloudguard.cli remediate scenarios/s2_prod_cdn_bucket.json --dry-run
 python3 -m cloudguard.cli remediate scenarios/s2_prod_cdn_bucket.json --policy v2
 ```
 
-The dry run prints a risk decomposition — exposure 0.25, fan-in 0.0667,
-criticality 0.20, change class 0.12, breadth 0.0333, total 0.670 — and classifies
+The dry run prints a risk decomposition, exposure 0.25, fan-in 0.0667,
+criticality 0.20, change class 0.12, breadth 0.0333, total 0.670, and classifies
 it `approve`, not `auto`. That number is the thesis.
 
 ## 3. How the code maps onto the research questions
@@ -68,18 +68,18 @@ it `approve`, not `auto`. That number is the thesis.
 
 ## 4. Reading order
 
-1. **`01-proposal.md`** — one page. If you can't defend this, nothing else matters.
-2. **`02-literature-review.md`** — every citation verified with a URL. Read §4
+1. **`01-proposal.md`**, one page. If you can't defend this, nothing else matters.
+2. **`02-literature-review.md`**, every citation verified with a URL. Read §4
    (the gap) twice; that section is your viva ammunition.
-3. **`03-research-questions.md`** — RQs, hypotheses, and what would falsify each.
-4. **`05-system-design.md`** — architecture, the risk model's weights, and the
+3. **`03-research-questions.md`**, RQs, hypotheses, and what would falsify each.
+4. **`05-system-design.md`**, architecture, the risk model's weights, and the
    two design decisions an examiner will probe (label-leakage boundary;
    severity/risk separation).
-5. **`06-evaluation-plan.md`** — internal validity done; external validity is the
+5. **`06-evaluation-plan.md`**, internal validity done; external validity is the
    work remaining.
-6. **`08-thesis-outline.md`** — chapter-by-chapter, with word budgets.
-7. **`09-timeline.md`** — 30 weeks, with the critical path marked.
-8. **`10-viva-prep.md`** — 20 likely questions with drafted answers.
+6. **`08-thesis-outline.md`**, chapter-by-chapter, with word budgets.
+7. **`09-timeline.md`**, 30 weeks, with the critical path marked.
+8. **`10-viva-prep.md`**, 20 likely questions with drafted answers.
 
 ## 5. What is genuinely done vs. what is a stub
 
@@ -92,7 +92,7 @@ measured results.
 **Not done, on purpose** (declared as limitations/future work):
 live AWS adapters, Terraform plan ingestion, a second cloud, a UI, real-outage
 experiments. Each is scoped in `08-thesis-outline.md`. Do not add them before the
-write-up is drafted — breadth is cheap, a defensible measurement is not.
+write-up is drafted, breadth is cheap, a defensible measurement is not.
 
 ## 6. The honest weak point, and how to handle it
 
@@ -113,7 +113,7 @@ that would extend it".
 
 ## 7. Your next five actions
 
-1. Read `01-proposal.md` and rewrite the title in your own words — if your version
+1. Read `01-proposal.md` and rewrite the title in your own words, if your version
    is weaker, keep theirs; if stronger, tell your supervisor why.
 2. Get the supervisor to sign off the **scope boundary** in `07-threat-model-and-scope.md`
    §Out of scope. Scope creep is the main way this project fails.

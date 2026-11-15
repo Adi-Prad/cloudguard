@@ -85,10 +85,10 @@ paper/draft.md              paper skeleton with the measured numbers wired in
 
 ## Where to start reading
 
-1. [docs/00-START-HERE.md](docs/00-START-HERE.md) — the guided tour, in order
-2. [docs/01-proposal.md](docs/01-proposal.md) — the one-page research proposal
-3. [docs/02-literature-review.md](docs/02-literature-review.md) — verified citations and the gap
-4. [docs/05-system-design.md](docs/05-system-design.md) — how the prototype works
+1. [docs/00-START-HERE.md](docs/00-START-HERE.md), the guided tour, in order
+2. [docs/01-proposal.md](docs/01-proposal.md), the one-page research proposal
+3. [docs/02-literature-review.md](docs/02-literature-review.md), verified citations and the gap
+4. [docs/05-system-design.md](docs/05-system-design.md), how the prototype works
 
 ## Status
 

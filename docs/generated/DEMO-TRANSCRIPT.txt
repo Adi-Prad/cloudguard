@@ -139,8 +139,8 @@
 | CG-S3-003 | s3-prod-web | 0.25 | 0.0667 | 0.2 | 0.0 | 0.0333 | 0.550 |
 
   CG-S3-001 on s3-prod-web scores 0.670: it is exposed, one production resource depends on it,
-  and it is a permission change. That arithmetic is the whole argument - a HIGH finding on
-  something nothing reads scores far lower.
+  and it is a permission change. That arithmetic is the whole point: a HIGH finding on something
+  nothing reads scores far lower.
 
 | rule | resource | risk | autonomy (v1) | autonomy (v2) |
 |---|---|---|---|---|
@@ -213,9 +213,9 @@
 
   Risk-score AUROC against the hidden outage labels: 1.0 (10 outage-prone changes vs 14 benign).
   Every applied change was re-scanned and verified in every arm.
-  The result to defend is RQ4: the structural floor in v2 reaches the same safe operating point
-  as a threshold tuned on the labels - without using any labels. Production never gives you
-  labelled outages to tune against.
+  The result worth defending is RQ4: the structural floor in v2 reaches the same safe operating
+  point as a threshold tuned on the labels - without using any labels. Production never gives
+  you labelled outages to tune against.
 
 10. Why you can trust it
 ------------------------
@@ -229,11 +229,11 @@
 
   Add --tests to this demo to run the suite inline.
 
-  Then the guided documents:
-    docs/12-demo-guide.md      what to say, and the questions to expect
-    docs/05-system-design.md   how each component works
-    docs/generated/RESULTS.md  the full result tables
-    docs/06-evaluation-plan.md what would make this evidence stronger
+  If you want to read further:
+    docs/12-demo-guide.md: what to say at each section, and the questions to expect
+    docs/05-system-design.md: how each component works
+    docs/generated/RESULTS.md: the full result tables
+    docs/06-evaluation-plan.md: what would make this evidence stronger
 
-  End of demo. Questions to docs/12-demo-guide.md.
+  That is the end of the demo. The questions I expect come up are in the guide.
 

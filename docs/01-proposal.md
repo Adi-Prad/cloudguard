@@ -13,7 +13,7 @@ Cloud security posture management (CSPM) is mature. Open-source rule packs, clou
 native services and Infrastructure-as-Code (IaC) scanners all detect the common
 misconfigurations: public object storage, internet-exposed management ports,
 over-privileged identities, disabled audit trails. The operational bottleneck has
-moved downstream — from *finding* misconfigurations to *fixing* them — because a
+moved downstream (from *finding* misconfigurations to *fixing* them) because a
 misconfiguration stays exploitable for as long as it takes a human to triage and
 remediate it.
 
@@ -29,7 +29,7 @@ actions to whatever matches). Neither behaviour is grounded in a measured model 
 
 Design, implement and empirically evaluate a remediation pipeline that decides
 **per finding** whether to fix automatically, request approval, or escalate to a
-human — using an operational-risk estimate derived from observable cloud context
+human, using an operational-risk estimate derived from observable cloud context
 rather than from the finding's severity alone.
 
 ## 3. Objectives
@@ -39,8 +39,8 @@ rather than from the finding's severity alone.
 2. Define and implement an operational-risk model over proposed changes, using
    only signals observable before the change (exposure, dependency fan-in,
    environment criticality, change class, change breadth). **(O2)**
-3. Implement a graduated autonomy policy over that score — `auto` / `approve` /
-   `manual` — with atomic execution, post-change verification and rollback. **(O3)**
+3. Implement a graduated autonomy policy over that score, `auto` / `approve` /
+   `manual`, with atomic execution, post-change verification and rollback. **(O3)**
 4. Construct a reproducible, ground-truth-labelled corpus of scenarios that
    includes both safe-to-fix and outage-prone cases, with a structural separation
    between observable state and labels. **(O4)**
@@ -72,7 +72,7 @@ the pipeline. The evaluation is a three-arm comparison on a labelled corpus:
 an ungated baseline, a risk-gated policy, and a risk-gated policy plus a
 structural floor. Ground-truth impact labels live in the scenario fixtures and are
 stripped before the system sees the graph, with the separation asserted by an
-automated test — so the measured safety cannot be an artefact of the system
+automated test, so the measured safety cannot be an artefact of the system
 reading its own answer key.
 
 ## 6. Expected contributions

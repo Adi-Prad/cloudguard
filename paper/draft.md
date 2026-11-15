@@ -14,8 +14,8 @@ storage, internet-exposed management ports and over-privileged identities.
 Automated *remediation* has not kept pace, and the automation that exists either
 stops at advice or applies changes unconditionally. We argue that the missing
 component is not better detection but **admission control over the fix**, and that
-the relevant signal is operational risk — how dangerous the change is — rather than
-finding severity — how bad the hole is. We present a system that separates the two,
+the relevant signal is operational risk (how dangerous the change is) rather than
+finding severity, how bad the hole is. We present a system that separates the two,
 scoring each proposed change from observable pre-change context (internet exposure,
 dependency fan-in, environment criticality, change class, change breadth) and gating
 autonomy on that score across three levels: automatic, human approval, and manual.
@@ -25,7 +25,7 @@ remediation-induced failures; risk-gated automation applied 16 with 2 failures; 
 gated policy plus a structural floor prohibiting unattended permission revocation
 in production applied 14 with 0 failures. All 54 applied changes across arms were
 verified by re-scanning the affected resource. Risk-score AUROC against the hidden
-impact labels is 1.0, and — the result we consider most transferable — the
+impact labels is 1.0, and (the result we consider most transferable) the
 structural floor lands on the label-tuned optimum without consuming any labels.
 Context-aware conditions also raised detection precision from 0.868 to 1.000 at
 unchanged recall by suppressing inert misconfigurations and duplicates. We report
@@ -45,7 +45,7 @@ al. found hard-coded secrets persisting for a median of 20 months across 15,232
 IaC scripts [1]; Verdet et al. found encryption-at-rest practices the most
 neglected across 812 Terraform projects [2]. Detection has responded: static IaC
 analysis is a surveyed field [3], and graph-based models detect identity
-misconfigurations that rule-based tools miss by factors of 3.7–6.4× [4]. The
+misconfigurations that rule-based tools miss by factors of 3.7 to 6.4× [4]. The
 bottleneck has moved to remediation.
 
 Automating remediation is attractive and hazardous. The same change that closes an
@@ -58,8 +58,8 @@ change being too risky to apply unattended [8]; cloud-native remediation is gate
 *rule type*, not by change risk [9].
 
 We observe that these systems conflate two different questions. **Severity** answers
-*how bad is the hole?* — a property of the resource and the missing control.
-**Operational risk** answers *how dangerous is the fix?* — a property of the change
+*how bad is the hole?*, a property of the resource and the missing control.
+**Operational risk** answers *how dangerous is the fix?*, a property of the change
 and its blast radius. A critical finding on an unused development bucket is
 trivially safe to fix; a medium finding on a shared production database is not.
 
@@ -78,7 +78,7 @@ This paper makes four contributions:
 
 Our central empirical claim is not that automation can be made perfectly safe, but
 that **a per-change risk estimate plus one structural policy invariant removes all
-observed unsafe automation at a quantified coverage cost** — and that the invariant,
+observed unsafe automation at a quantified coverage cost**, and that the invariant,
 unlike a fitted threshold, requires no labelled incidents.
 
 ## 2. Related work
@@ -86,17 +86,17 @@ unlike a fitted threshold, requires no labelled incidents.
 **IaC detection.** Chiari et al. survey static analysis of IaC [3]; Rahman et al.
 define seven IaC security smells and validate a detector at scale [1]; Verdet et
 al. measure policy adoption across providers [2]. Notably, this literature reports
-no overall precision/recall figure for Terraform scanners as a class — precision
+no overall precision/recall figure for Terraform scanners as a class, precision
 remains an open measurement, which motivates §5.1.
 
 **Graph-based detection.** van Ede et al. model AWS permissions as a graph and
-report 3.7–6.4× more misconfigurations than rule-based systems at slightly lower
+report 3.7 to 6.4× more misconfigurations than rule-based systems at slightly lower
 precision [4]. Their result establishes context as a *recall* lever. We use
-different context — compensating controls and dependency structure — as a
+different context (compensating controls and dependency structure) as a
 *precision* lever, and show the two are not in tension: suppressing inert findings
 costs no recall.
 
-**Remediation.** Gündüz et al. contribute a catalogue of 20 event–condition–action
+**Remediation.** Gündüz et al. contribute a catalogue of 20 event, condition, action
 rules for an MAPE-K self-healing loop [10]. Toprani and Madisetti present an LLM
 agentic workflow for IaC remediation [11]; we cite it as a record only, as its
 evaluation could not be independently verified. Both are *generative*: they propose
@@ -105,7 +105,7 @@ are applied without a human.
 
 **Automation risk.** Google's SRE guidance argues that automation can trigger
 outages and that its risk must be assessed rather than assumed [12]. Pohjola shows
-configuration drift undermining live fixes [13] — a failure mode for any
+configuration drift undermining live fixes [13], a failure mode for any
 live-remediation approach. Neither operationalises the concern into a per-change
 decision rule, which is our contribution.
 
@@ -131,8 +131,8 @@ outage-prone targets.
 separate `_breaks_if` map declaring which configuration paths are load-bearing and
 why. The scenario loader strips every `_`-prefixed key before building the graph
 and asserts that none survived; a test re-checks the invariant for every scenario.
-The remediation path receives only the graph. The evaluator — the only component
-holding impact labels — sits outside the pipeline. This does not remove the risk
+The remediation path receives only the graph. The evaluator, the only component
+holding impact labels, sits outside the pipeline. This does not remove the risk
 that labels and risk factors share an author, but it removes the mechanical form of
 circularity, and we flag the residual threat in §6.
 
@@ -179,7 +179,7 @@ resources referencing *r*; `criticality` ∈ {0,0.5,1} from `env` and
 `data_classification` tags; `change_class` ∈ {config 0.0, permission 0.6,
 destructive 1.0}; breadth saturates at three actions. Weights were fixed from
 operational reasoning before measurement and are exposed as fields; only the
-threshold is swept (§5.3). **Severity is not an input** — the signature takes the
+threshold is swept (§5.3). **Severity is not an input**, the signature takes the
 graph, resource, actions and change class, and nothing else.
 
 We report one worked example, the production CDN bucket: exposure 0.25 + fan-in
@@ -191,8 +191,8 @@ the paper's argument in one number.
 
 Bands: `auto` < 0.45 ≤ `approve` < 0.68 ≤ `manual`. The **structural floor** (A2)
 additionally forces any `permission`-class change on a production-tagged resource
-to `approve`, regardless of score. The floor is a policy statement — *never revoke
-a production permission grant without a human* — not a fitted parameter.
+to `approve`, regardless of score. The floor is a policy statement, *never revoke
+a production permission grant without a human*, not a fitted parameter.
 
 Actions are atomic per resource against a clone; any failure restores the snapshot.
 After application the detector re-runs on the affected resource: the triggering
@@ -214,7 +214,7 @@ Block Public Access; a wildcard bucket principal constrained by a `SourceArn`
 condition; a non-Multi-AZ instance that is not production-tagged) and two are
 duplicates subsumed by a CRITICAL all-ports finding. Precision improves with no
 recall cost, which contrasts with the recall-for-precision trade-off reported for
-graph-based IAM anomaly detection [4] — the difference being that disambiguating
+graph-based IAM anomaly detection [4], the difference being that disambiguating
 context and broadening context are not the same operation.
 
 ### 5.2 Remediation safety (E2)
@@ -228,8 +228,8 @@ context and broadening context are not the same operation.
 Every applied change verified in every arm (54 applications, 0 unverified, 0 newly
 introduced findings). The two A1 failures are both permission-class changes on
 production IAM principals with exactly one consumer: fan-in saturation places them
-at 0.420, just inside the `auto` band. That is the shape of a typical IAM policy —
-one attaching role — which is why the class-level floor, not the score, is the
+at 0.420, just inside the `auto` band. That is the shape of a typical IAM policy,
+one attaching role, which is why the class-level floor, not the score, is the
 appropriate remedy.
 
 ### 5.3 Score validity (E3)
@@ -307,11 +307,11 @@ security policies by developers in terraform across different cloud providers,"
 Empirical Software Engineering 30(3), Art. 74, 2025. doi:10.1007/s10664-024-10610-0
 
 [3] M. Chiari, M. De Pascalis, M. Pradella, "Static Analysis of Infrastructure as
-Code: a Survey," ICSA-C 2022, pp. 218–225. doi:10.1109/ICSA-C54293.2022.00049
+Code: a Survey," ICSA-C 2022, pp. 218 to 225. doi:10.1109/ICSA-C54293.2022.00049
 
 [4] T. van Ede, N. Khasuntsev, B. Steen, A. Continella, "Detecting Anomalous
 Misconfigurations in AWS Identity and Access Management Policies," CCSW 2022,
-pp. 63–74. doi:10.1145/3560810.3564264
+pp. 63 to 74. doi:10.1145/3560810.3564264
 
 [5] Prowler. https://github.com/prowler-cloud/prowler (Apache-2.0)
 
@@ -324,11 +324,11 @@ pp. 63–74. doi:10.1145/3560810.3564264
 [9] AWS Config remediation. https://docs.aws.amazon.com/config/latest/developerguide/remediation.html
 
 [10] N. G. Gündüz, F. Hofer, C. Pahl, "Infrastructure as Code: A Rule Catalog for
-Incident Self-Healing," CLOSER 2026, pp. 225–234. doi:10.5220/0014798000004039
+Incident Self-Healing," CLOSER 2026, pp. 225 to 234. doi:10.5220/0014798000004039
 
 [11] D. Toprani, V. K. Madisetti, "LLM Agentic Workflow for Automated Vulnerability
 Detection and Remediation in Infrastructure-as-Code," IEEE Access 13, pp.
-69175–69181, 2025. doi:10.1109/ACCESS.2025.3560911
+69175 to 69181, 2025. doi:10.1109/ACCESS.2025.3560911
 
 [12] D. Challoner et al., "Operational Efficiency: Eliminating Toil," Site
 Reliability Engineering Workbook, Google. https://sre.google/workbook/eliminating-toil/
@@ -348,4 +348,4 @@ systems," MSc thesis, Aalto University, 2025. urn:nbn:fi:aalto-202505203880
 | §3 method | drafted; add corpus table (Table I) |
 | §4.1 `ast` sandbox detail | drafted; add one code listing |
 | §5.3 sweep figure | to plot from `results.json` |
-| Related work | add 1–2 2026 papers from a fresh search before submission |
+| Related work | add 1 to 2 2026 papers from a fresh search before submission |

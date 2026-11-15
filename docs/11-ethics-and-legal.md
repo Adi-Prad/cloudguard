@@ -14,7 +14,7 @@ corpora).
 The reported work involves **no human participants**. If you run **Stage 3**
 (operator agreement study, `06-evaluation-plan.md` §4), that changes:
 
-- Submit for ethics approval **before** recruiting. Allow 4–8 weeks.
+- Submit for ethics approval **before** recruiting. Allow 4 to 8 weeks.
 - Participants: professional adults, recruited voluntarily, no dependency on you.
 - Data: record only the auto/approve/manual choice and years of experience.
   **Do not** collect names, employers, or account details.
@@ -51,7 +51,7 @@ repository** or a third party's infrastructure:
    (credentials, personal data).
 
 If you find leaked credentials in a public repo, do **not** use them, do not test
-them, and notify — using them is unauthorised access regardless of intent.
+them, and notify, using them is unauthorised access regardless of intent.
 
 ### Dual use
 
@@ -83,7 +83,7 @@ infrastructure changes are dangerous.
 - Keep a `NOTICE`/`ATTRIBUTIONS` section in the appendix listing every corpus and
   tool, its licence, and the version/commit you used.
 - Pin commits, not branches. "TerraGoat, main branch" is not reproducible.
-- If you publish the repository, do not vendor third-party corpora into it —
+- If you publish the repository, do not vendor third-party corpora into it,
   reference them.
 
 ---
@@ -104,7 +104,7 @@ Therefore:
 - Do not paste credentials, account IDs, or ARNs containing real account numbers
   into the thesis. Use `111122223333` (a documented example account ID) as this
   corpus does.
-- If a secret is accidentally committed, rotate it — deleting the commit is not
+- If a secret is accidentally committed, rotate it, deleting the commit is not
   enough, it is in the history.
 
 Nothing in this project needs a real account ID, credential, or personal data.
@@ -144,7 +144,7 @@ authored. Check whether your department requires a specific form.
 ### Authorship of the artefact
 
 You are submitting a thesis with an artefact. Be clear in Chapter 4 about which
-parts are your design decisions and why — the *decisions* are the intellectual
+parts are your design decisions and why, the *decisions* are the intellectual
 contribution, more than the lines of code.
 
 ---

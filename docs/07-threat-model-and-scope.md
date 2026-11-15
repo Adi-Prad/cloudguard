@@ -11,7 +11,7 @@ them. Keep them separate in the thesis; examiners notice.
 
 ---
 
-## TM-A — Threats enabled by misconfiguration
+## TM-A, Threats enabled by misconfiguration
 
 **Attacker model.** Unauthenticated internet attacker; authenticated low-privilege
 insider or leaked credential; supply-chain compromise of a pipeline identity.
@@ -27,8 +27,8 @@ any AWS API with a stolen credential, cannot break cryptography.
 | Identity | Privilege escalation | `Action:*` on `Resource:*`; wildcard trust policy | [T1098.001](https://attack.mitre.org/techniques/T1098/001/) |
 | Database | Direct attack surface | publicly accessible RDS | [T1078.004](https://attack.mitre.org/techniques/T1078/004/) |
 | Detection | Evade audit | CloudTrail single-region / not logging / validation off | [T1580](https://attack.mitre.org/techniques/T1580/) |
-| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation | — |
-| Recovery | Destructive attack | no backups, no versioning | — |
+| Data at rest | Offline disclosure | unencrypted RDS/SNS/KMS without rotation |, |
+| Recovery | Destructive attack | no backups, no versioning |, |
 
 **Explicitly not covered by TM-A:**
 
@@ -39,7 +39,7 @@ any AWS API with a stolen credential, cannot break cryptography.
 - Credential leakage outside cloud configuration (code, CI variables).
 - Organisational/insider abuse with legitimate full privileges.
 
-## TM-B — Threats created by the remediation system
+## TM-B, Threats created by the remediation system
 
 This is the one your project is actually about, and it is usually missing from
 student theses.
@@ -51,7 +51,7 @@ student theses.
 | **Silent no-op** | Action reports success but changes nothing | Verify-by-re-scan; found a real instance of this in development (§6 of `05-system-design.md`) |
 | **False confidence** | Fix removes the finding but the service is broken | Documented gap: verification is config-level, not availability-level |
 | **Rule-file RCE** | Scanner executes attacker-supplied rule code with cloud credentials | Sandboxed AST interpreter, whitelist validated at load time |
-| **Privilege escalation via the fixer** | Remediation role needs broad write permissions | Not solved in this prototype — discussed as future work; in production use per-service scoped roles and SCP guardrails |
+| **Privilege escalation via the fixer** | Remediation role needs broad write permissions | Not solved in this prototype, discussed as future work; in production use per-service scoped roles and SCP guardrails |
 | **Drift reversion** | Live fix reverted by the next pipeline run | Not solved (Pohjola 2025 is the reference); motivates the IaC-rooted remediation future work |
 | **Alert fatigue → disablement** | Too many findings, operators turn the tool off | Compensating-control suppression + subsumption (measured: 5 FP removed) |
 | **Audit gap** | Automated change with no record of who/why | Snapshot + change record per applied action; approval trail is future work |
@@ -85,7 +85,7 @@ supply-chain attack on the rule pack's distribution.
 | Multi-step attack-path detection | A research project on its own (CloudLens) | Compositional risk unaddressed |
 | LLM-generated remediation | Evaluated prior work is thin (one IEEE Access paper whose evaluation could not be verified) | Fix quality limited to declared actions |
 | User study of operator trust | Needs ethics approval and participants | Acceptance of the gate untested |
-| Performance/cost benchmarking | Not the research question; the workload is trivially small | — |
+| Performance/cost benchmarking | Not the research question; the workload is trivially small |, |
 
 ### Scope creep alarm
 
@@ -108,7 +108,7 @@ Write these down and defend them; every one is load-bearing.
 
 1. **A1** The normalised graph faithfully represents the provider's configuration
    for the attributes used. (Fixture adapter: true by construction. Live adapter:
-   an untested assumption — this is why no live claims are made.)
+   an untested assumption, this is why no live claims are made.)
 2. **A2** Tag-based criticality (`env`, `data_classification`) is present and
    trustworthy. In real accounts it frequently is not; a missing tag silently
    lowers risk to the non-production band. **This is a real weakness** and should

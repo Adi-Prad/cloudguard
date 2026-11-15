@@ -54,7 +54,7 @@ Two consequences worth defending in a viva:
    special-cased per-service logic. That is what keeps the risk model
    provider-neutral.
 
-`fan_in(r)` — the number of resources that reference `r` — is the single most
+`fan_in(r)` (the number of resources that reference `r`) is the single most
 predictive factor in the results, and it falls out of the model for free.
 
 ## 3. The policy language
@@ -78,14 +78,14 @@ code execution waiting to happen. `cloudguard/policy.py` therefore parses with
 
 - no comprehensions, lambdas, imports, `getattr`, dunder access, keyword arguments;
 - attribute access (`r.properties.acl`) is **dict-key lookup only**, never
-  `getattr` — so it cannot reach Python internals;
+  `getattr`, so it cannot reach Python internals;
 - every call is validated against a fixed whitelist **at rule-load time**, not at
   evaluation time, so a hostile rule fails loudly before it can run.
 
 That last point was not true in the first draft: calls were validated at
 evaluation. Two tests (`test_rejects_call_to_unknown_function`,
 `test_rejects_indirect_call`) caught it, and the check moved into
-`compile_expression`. Keep that story — it is a concrete example of the test suite
+`compile_expression`. Keep that story, it is a concrete example of the test suite
 finding a security defect, which is exactly what an examiner wants to hear.
 
 ### Why `naive_condition`?
@@ -128,10 +128,10 @@ risk = min(1,  0.25·exposure + 0.20·min(fan_in/3, 1) + 0.20·criticality
 | Factor | Range | Rationale |
 |---|---|---|
 | **exposure** | 0 / 0.25 | An internet-reachable resource has users depending on that reachability right now |
-| **fan_in** | 0–0.20 | Saturating at 3 dependents; direct evidence that something reads this resource |
+| **fan_in** | 0 to 0.20 | Saturating at 3 dependents; direct evidence that something reads this resource |
 | **criticality** | 0 / 0.10 / 0.20 | `env=prod` → 1.0, `staging` → 0.5, `data_classification ∈ {pii, confidential, secret}` → 1.0 |
-| **change_class** | 0 / 0.12 / 0.20 | `config` 0.0, `permission` 0.6, `destructive` 1.0 — a weight, not a class |
-| **breadth** | 0–0.10 | Saturating at 3 actions; more simultaneous changes, more ways to be wrong |
+| **change_class** | 0 / 0.12 / 0.20 | `config` 0.0, `permission` 0.6, `destructive` 1.0, a weight, not a class |
+| **breadth** | 0 to 0.10 | Saturating at 3 actions; more simultaneous changes, more ways to be wrong |
 
 Autonomy bands, fixed a priori: `auto` < 0.45 ≤ `approve` < 0.68 ≤ `manual`.
 
@@ -187,15 +187,15 @@ verification-by-re-scan is not optional: a `return True` would have hidden it.
 | Hand-weighted risk sum | Learned classifier | 10 labels cannot train anything; interpretability matters more than fit |
 | Three autonomy bands | Binary auto/not-auto | Maps to real change-management (CAB approval) and yields the RQ3 trade-off curve |
 | Structural floor (v2) | Threshold tuning only | Tuning needs labels you will not have in production (RQ4) |
-| Severity excluded from risk | `risk = f(severity, context)` | Severity answers "how bad is the hole?", risk answers "how dangerous is the fix?" — conflating them is the failure mode being studied |
+| Severity excluded from risk | `risk = f(severity, context)` | Severity answers "how bad is the hole?", risk answers "how dangerous is the fix?", conflating them is the failure mode being studied |
 | Advisory rules left advisory | Force a remediation for all 26 | 7/26 are genuinely not safely automatable; pretending otherwise would invalidate the safety claim |
 
 ## 9. Complexity
 
 Scanning is `O(R · r_t)` where `r_t` is the number of rules matching a resource
-type (≈2–6 here); graph rebuild is `O(R + E)`. Risk scoring is `O(1)` per plan
+type (≈2 to 6 here); graph rebuild is `O(R + E)`. Risk scoring is `O(1)` per plan
 except `is_exposed`, which is `O(ingress rules)`. The AUROC in the harness is
-`O(n²)` over 24 plans — irrelevant at this scale. Nothing here needs optimisation;
+`O(n²)` over 24 plans, irrelevant at this scale. Nothing here needs optimisation;
 say so rather than inventing a performance section.
 
 ## 10. What is deliberately absent
@@ -203,6 +203,6 @@ say so rather than inventing a performance section.
 Live AWS adapter, Terraform-plan ingestion, multi-cloud, a web UI, persistence,
 scheduling, approval workflow integration (Slack/ServiceNow), SCP/guardrail
 enforcement. Each is listed as future work with a rationale in
-`08-thesis-outline.md`. An examiner will ask "why no live AWS?" — the answer is in
+`08-thesis-outline.md`. An examiner will ask "why no live AWS?", the answer is in
 §8 row 2 and §External validity of `06-evaluation-plan.md`, and it should be a
 confident answer, not an apology.

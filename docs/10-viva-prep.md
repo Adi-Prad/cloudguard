@@ -1,7 +1,7 @@
 # Viva preparation
 
 Write your own answers first, then compare. These are drafted from the artefact's
-actual behaviour and results — if you cannot reproduce a number in an answer, do
+actual behaviour and results, if you cannot reproduce a number in an answer, do
 not use it.
 
 ---
@@ -34,7 +34,7 @@ python3 -m cloudguard.cli remediate scenarios/s1_dev_public_bucket.json --policy
 python3 eval/harness.py | tail -20
 ```
 
-The story: **same detector, same fix, different context — and context decides who
+The story: **same detector, same fix, different context, and context decides who
 presses the button.**
 
 ---
@@ -56,7 +56,7 @@ caused 0, at a coverage cost of 41.7 points.
 Cloud Custodian's model is match → act. Given a policy, it applies the action to
 every matching resource. There is no first-class notion of "this action is too
 risky to apply unattended"; the operator encodes caution per policy, by hand, in
-YAML. I move that decision to runtime, per finding, from observable context — and I
+YAML. I move that decision to runtime, per finding, from observable context, and I
 measure the difference between having it and not. That is a different layer, not a
 better implementation of the same layer.
 
@@ -66,12 +66,12 @@ Yes, and I say so in the thesis. It is a feasibility result on a corpus I
 constructed: 10 positives, 14 negatives, and the cases were built from the same
 signals the score uses. Perfect separation is what that design predicts. The
 honest claim is "these five signals are sufficient on cases constructed from these
-five signals" — not "this predicts real outages". Closing that gap is Stage 2 of
+five signals", not "this predicts real outages". Closing that gap is Stage 2 of
 the evaluation plan.
 
 ### 4. "You invented the labels. How is that evidence?"
 
-The labels are declared failure modes — this change breaks that consumer — and they
+The labels are declared failure modes (this change breaks that consumer) and they
 live in the fixtures, structurally separated from what the system sees: the loader
 strips every `_`-prefixed key and a test asserts nothing leaked. That makes the
 *comparison between arms* valid: same corpus, same labels, three policies. It does
@@ -85,7 +85,7 @@ CCM and ATT&CK, but representativeness is not the claim. The claim is about the
 *machinery*: given a finding and a change, the risk model and the gate behave as
 measured. The rule pack is an instrument, not a survey. What I can defend is the
 composition statistic: 7 of 26 rules are deliberately advisory because their fix is
-a data migration, a secret rotation, or a human choice — so "100% automation" is a
+a data migration, a secret rotation, or a human choice, so "100% automation" is a
 fiction for any realistic pack.
 
 ### 6. "Why didn't you test against real AWS?"
@@ -93,14 +93,14 @@ fiction for any realistic pack.
 Three reasons, in order: cost and safety (applying security changes to a live
 account to measure breakage is not something I should do casually), reproducibility
 (a result no one can re-run is weak evidence), and tooling (LocalStack mocks AWS
-Config — 38 of 102 operations, and it does not record configuration changes — and
+Config (38 of 102 operations, and it does not record configuration changes) and
 does not list Security Hub, so the real finding flow cannot be reproduced locally).
 The consequence is an explicitly stated external-validity gap with a named
 experiment to close it.
 
 ### 7. "How do you know operators would accept a 58% automation rate?"
 
-I don't. That is Stage 3: 8–12 participants, blind choice of auto/approve/manual,
+I don't. That is Stage 3: 8 to 12 participants, blind choice of auto/approve/manual,
 Cohen's κ against the model. Until then I claim a coverage/safety trade-off, not
 acceptance. I'd rather report the trade-off curve and let the organisation pick an
 operating point than assert one.
@@ -109,7 +109,7 @@ operating point than assert one.
 
 Two failure directions, and they are asymmetric. If it under-estimates risk, it
 auto-applies a dangerous change: the v1 arm shows exactly this, twice, on
-production IAM policies — which is what motivated the structural floor. If it
+production IAM policies, which is what motivated the structural floor. If it
 over-estimates, changes go to a human: toil, not damage. The design is deliberately
 biased toward the second error. I also show the residual failure: at permissive
 thresholds the v2 arm still lets 3 unsafe config-class changes through, because
@@ -132,7 +132,7 @@ config change on a non-production resource with no dependents should be automati
 a permission change on a production resource with dependents should not. The sweep
 then shows what happens either side. To be candid: 0.45 is 0.046 too permissive on
 this corpus, and the sweep identifies 0.404 as the optimum. That is exactly why
-RQ4 exists — I'd rather replace the threshold with a structural policy rule than
+RQ4 exists, I'd rather replace the threshold with a structural policy rule than
 fit it to labels.
 
 ### 11. "What if two remediations conflict?"
@@ -141,16 +141,16 @@ The harness orders plans by descending risk, so the highest-risk decision is tak
 on the least-mutated state. Each plan is atomic per resource, and verification is
 per-resource and independent of order, so the verification rate is order-
 insensitive. Coverage could differ where two plans touch the same field; I have not
-proven cross-plan independence — it is assumption A5 and it is in the limitations
+proven cross-plan independence, it is assumption A5 and it is in the limitations
 chapter.
 
 ### 12. "How is severity different from risk? Aren't they both 'how bad'?"
 
-Severity answers "how bad is the hole?" — it is a property of the resource and the
-control. Risk answers "how dangerous is the fix?" — it is a property of the change
+Severity answers "how bad is the hole?", it is a property of the resource and the
+control. Risk answers "how dangerous is the fix?", it is a property of the change
 and its blast radius. A CRITICAL finding on an unused dev bucket is trivially safe
-to fix; a MEDIUM finding on a shared production database is not. Merging them —
-`risk = f(severity, context)` — reproduces the exact failure I am studying, so
+to fix; a MEDIUM finding on a shared production database is not. Merging them,
+`risk = f(severity, context)`, reproduces the exact failure I am studying, so
 severity is never an input to the score. You can verify that in the code: the
 `RiskModel.score` signature takes the graph, the resource, the actions and the
 change class. No severity parameter.
@@ -162,14 +162,14 @@ arbitrary code execution in a rule is credential theft. That is why rules are
 parsed with `ast` and interpreted against a whitelist, with attribute access
 restricted to dict lookup and every call validated at *load* time. My first version
 validated calls at evaluation time; two tests caught it and the check moved earlier.
-The unsolved problem is the remediation role's own privilege — in production you
+The unsolved problem is the remediation role's own privilege, in production you
 need per-service scoped roles and SCP guardrails, which I list as future work.
 
 ### 14. "What is the weakest part of the thesis?"
 
 External validity, without competition. Small synthetic corpus, declared rather
-than observed impact labels, single provider, no field data. Everything else — the
-mechanism, the measurements, the reproducibility — I can defend in detail. That
+than observed impact labels, single provider, no field data. Everything else, the
+mechanism, the measurements, the reproducibility, I can defend in detail. That
 single weakness is why Chapter 8 exists and why the evaluation plan is specific
 about what would fix it.
 
@@ -177,7 +177,7 @@ about what would fix it.
 
 Verification: 24/24, 16/16 and 14/14 applied changes had their finding disappear on
 re-scan, with no new findings introduced, across all three arms. It is a
-mechanical, order-insensitive, re-runnable property, and it caught a real bug — an
+mechanical, order-insensitive, re-runnable property, and it caught a real bug, an
 action path applied to the wrong dict, where every change reported success and
 changed nothing. A system that had trusted its own return value would have shipped
 that.
@@ -187,7 +187,7 @@ that.
 The structural floor (RQ4). At the a-priori threshold, the floor lands exactly on
 the label-tuned optimum: 58.3% coverage, zero unsafe changes, without consuming a
 single label. That matters because in production you do not have labelled outages
-to tune against. A policy invariant — never auto-revoke a production permission —
+to tune against. A policy invariant (never auto-revoke a production permission) 
 substitutes for ground truth. That is the most transferable idea in the project.
 
 ### 17. "What would falsify your main claim?"
@@ -201,7 +201,7 @@ so the suite fails loudly if a future edit destroys the premise.
 ### 18. "What's the practical impact? Who would use this?"
 
 A platform or security team running CSPM at scale, and CSPM vendors. The
-actionable output is not "more detections" — it is an admission-control layer that
+actionable output is not "more detections", it is an admission-control layer that
 says which findings may be closed automatically. Concretely: 58.3% of plannable
 findings closed with no human, with the remaining 41.7% carrying a risk rationale
 that makes the human review faster. And, for vendors, the observation that adding
@@ -212,15 +212,15 @@ detections has diminishing returns while adding change-risk context does not.
 Stage 2, without hesitation: re-create four scenarios in a disposable AWS account,
 apply the changes, observe real breakage, and report the agreement matrix between
 declared and observed impact. That single experiment converts the project from
-"demonstrated mechanism" to "validated predictor". Everything else — more rules,
-more clouds, a UI — is cheaper and worth less.
+"demonstrated mechanism" to "validated predictor". Everything else, more rules,
+more clouds, a UI, is cheaper and worth less.
 
 ### 20. "What did you get wrong, and what did you learn?"
 
 Three things. First, I built the safety layer before validating the labels, so the
 strongest evidence came last. Second, I assumed tag-based criticality
 (`env=prod`) would be reliable; in real accounts it often is not, and a missing tag
-silently lowers risk — the mitigation is "treat untagged as production", which I
+silently lowers risk, the mitigation is "treat untagged as production", which I
 have not implemented. Third, I initially wrote rules that fired on inert
 misconfigurations, which is the exact alert-fatigue failure the literature warns
 about; the compensating-control work came from noticing my own false positives.
@@ -229,10 +229,10 @@ about; the compensating-control work came from noticing my own false positives.
 
 ## C. Things to have open on screen
 
-1. `docs/generated/RESULTS.md` — every number, regenerated.
-2. `rules/policy.yaml` — show a `naive_condition` diff live.
-3. `src/cloudguard/policy.py` — the whitelist, if asked about the sandbox.
-4. `tests/` — `python3 -m unittest discover -s tests -t .` in one command.
+1. `docs/generated/RESULTS.md`, every number, regenerated.
+2. `rules/policy.yaml`, show a `naive_condition` diff live.
+3. `src/cloudguard/policy.py`, the whitelist, if asked about the sandbox.
+4. `tests/`, `python3 -m unittest discover -s tests -t .` in one command.
 5. The risk-factor table from `05-system-design.md` §5.
 
 ## D. Things not to say

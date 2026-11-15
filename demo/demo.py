@@ -326,7 +326,7 @@ def section_risk(engine: Engine, scenarios) -> None:
     say(
         f"{top.finding.rule_id} on {top.resource_id} scores {top.risk:.3f}: it is exposed, one "
         "production resource depends on it, and it is a permission change. That arithmetic "
-        "is the whole argument - a HIGH finding on something nothing reads scores far lower."
+        "is the whole point: a HIGH finding on something nothing reads scores far lower."
     )
     print()
 
@@ -518,7 +518,7 @@ def section_results(scenarios) -> None:
         f"Every applied change was re-scanned and verified in every arm."
     )
     say(
-        "The result to defend is RQ4: the structural floor in v2 reaches the same safe "
+        "The result worth defending is RQ4: the structural floor in v2 reaches the same safe "
         "operating point as a threshold tuned on the labels - without using any labels. "
         "Production never gives you labelled outages to tune against."
     )
@@ -556,12 +556,12 @@ def section_tests(opts) -> None:
         say("Add --tests to this demo to run the suite inline.")
 
     print()
-    print(c("  Then the guided documents:", "1"))
+    print(c("  If you want to read further:", "1"))
     for line in (
-        "docs/12-demo-guide.md      what to say, and the questions to expect",
-        "docs/05-system-design.md   how each component works",
-        "docs/generated/RESULTS.md  the full result tables",
-        "docs/06-evaluation-plan.md what would make this evidence stronger",
+        "docs/12-demo-guide.md: what to say at each section, and the questions to expect",
+        "docs/05-system-design.md: how each component works",
+        "docs/generated/RESULTS.md: the full result tables",
+        "docs/06-evaluation-plan.md: what would make this evidence stronger",
     ):
         print("    " + line)
 
@@ -600,7 +600,7 @@ def main(argv=None) -> int:
     section_tests(opts)
 
     print()
-    print(c("  End of demo. Questions to docs/12-demo-guide.md.", "36"))
+    print(c("  That is the end of the demo. The questions I expect come up are in the guide.", "36"))
     print()
     return 0
 

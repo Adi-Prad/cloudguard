@@ -38,9 +38,9 @@ Do not add significance tests at this n. Do not report a rate without the count.
 This is the work that would turn a demonstration into evidence. Do it in this
 order; each stage is independently publishable and independently abandonable.
 
-### Stage 1 — Does the rule pack survive real IaC? (days, no cloud cost)
+### Stage 1, Does the rule pack survive real IaC? (days, no cloud cost)
 
-**Instrument:** [TerraDS](https://zenodo.org/records/20339474) — Terraform from
+**Instrument:** [TerraDS](https://zenodo.org/records/20339474), Terraform from
 82,749 repositories, ~2.5M resources, metadata only, no vulnerability labels.
 **Method:** sample 30 repositories stratified by provider and size; render each to
 Terraform plan JSON (`terraform init -backend=false && terraform plan -out=tfplan
@@ -51,7 +51,7 @@ as TP/FP.
 configurations, which is the single biggest threat to RQ1.
 
 **Deliverable:** precision on real IaC; a table of the false positives you find and
-the rule change each implies. Expect to find some — that is the result, not a
+the rule change each implies. Expect to find some, that is the result, not a
 failure. Report rule revisions as an artefact contribution.
 
 **Cost/risk:** `terraform plan` on arbitrary repos can attempt provider
@@ -59,7 +59,7 @@ authentication and can be slow. Use `-refresh=false`, pin providers, run in a
 container with no credentials. Time-box: any repo that fails to plan is excluded
 and counted.
 
-### Stage 2 — Do the labels predict real breakage? (weeks, small cloud spend)
+### Stage 2, Do the labels predict real breakage? (weeks, small cloud spend)
 
 **Instrument:** a disposable AWS account, one scenario re-created with Terraform
 (`s2_prod_cdn_bucket` is the best first target: cheap, and the failure is dramatic
@@ -67,7 +67,7 @@ and unambiguous).
 **Method:** create the bucket + CDN, make the remediation change, observe. Use
 **AWS Fault Injection Service** or plain observation for the availability signal.
 
-**What it tests:** construct validity — does "declared failure mode" match
+**What it tests:** construct validity, does "declared failure mode" match
 "observed outage"?
 
 **Deliverable:** an agreement table, declared vs. observed, per scenario. If all
@@ -77,9 +77,9 @@ found a defect in the labelling method, which is a more interesting paper.
 **Safety:** dedicated account, budget alarm, no production data, tear down with
 `terraform destroy` in the same session. See `11-ethics-and-legal.md`.
 
-### Stage 3 — Do operators accept the gate? (optional, no cloud cost)
+### Stage 3, Do operators accept the gate? (optional, no cloud cost)
 
-**Method:** 8–12 participants with cloud experience, given 10 plans and asked to
+**Method:** 8 to 12 participants with cloud experience, given 10 plans and asked to
 choose auto/approve/manual, blind to the model's decision. Compute Cohen's κ
 between model and humans.
 
@@ -90,11 +90,11 @@ not recognise, which is worth knowing before deployment.
 **Deliverable:** confusion matrix + κ. Cheap, high-value, and it makes the thesis
 about humans rather than only about code.
 
-### Stage 4 — Comparative baseline against a real tool (days, no cloud cost)
+### Stage 4, Comparative baseline against a real tool (days, no cloud cost)
 
 Run [Prowler](https://github.com/prowler-cloud/prowler) or
 [Checkov](https://github.com/bridgecrewio/checkov) against the corpus and compare
-finding counts and overlap with your pack. You will not beat them on coverage —
+finding counts and overlap with your pack. You will not beat them on coverage,
 that is not the claim. The claim is that they stop at advice. **Frame it that
 way:** "same findings, plus a decision about whether each may be applied
 unattended."
@@ -103,15 +103,15 @@ unattended."
 
 Run these as a checklist and put the results in an appendix:
 
-- [ ] Every rule has ≥1 positive case in the corpus (`test_every_rule_has_a_positive_case` — add it).
+- [ ] Every rule has ≥1 positive case in the corpus (`test_every_rule_has_a_positive_case`, add it).
 - [ ] Every context-aware rule has a `naive_condition` and a negative case
       (`Engine.lint()` returns `[]`).
 - [ ] No rule fires on the four compliant controls in `s6`.
 - [ ] Each actionable rule's remediation, applied in isolation, makes its own
-      finding disappear (verification rate 100% — covered).
+      finding disappear (verification rate 100%, covered).
 - [ ] Each remediation is applied to a clone and rolled back; state is byte-identical
       (`test_rollback_restores_state`).
-- [ ] No rule condition contains a raw IP, account id, or ARN — rules must be
+- [ ] No rule condition contains a raw IP, account id, or ARN, rules must be
       parameter-free (a quick grep; add a test).
 
 ## 6. Statistical honesty checklist
@@ -128,7 +128,7 @@ Run these as a checklist and put the results in an appendix:
 
 Priority order, if the deadline closes in:
 
-1. **Write-up of the measured results** (E1–E3). Already done — do not break it.
+1. **Write-up of the measured results** (E1, E3). Already done, do not break it.
 2. **Stage 1**, at a reduced sample (10 repos, 40 annotated findings). One
    afternoon, and it directly addresses the strongest objection to RQ1.
 3. **Stage 4** (comparative baseline). One afternoon, and it makes the

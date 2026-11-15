@@ -3,7 +3,7 @@
 ## 0. How to read this chapter
 
 Every citation below was retrieved from a primary source and carries a URL. Items
-that are preprints, theses or vendor documentation are labelled as such — do not
+that are preprints, theses or vendor documentation are labelled as such, do not
 silently upgrade them to "peer-reviewed" in your write-up. Two citations are
 explicitly marked **unverified**; either drop them or cite them with the caveat
 shown.
@@ -16,7 +16,7 @@ what we found, and what we therefore cannot claim*.
 
 - **Sources:** Google Scholar and general web search via a research assistant
   agent; publisher pages (IEEE, ACM, Springer), arXiv, and project repositories.
-- **Window:** 2018–2026, with older work admitted where it defines a term.
+- **Window:** 2018 to 2026, with older work admitted where it defines a term.
 - **Query families:** `cloud misconfiguration detection`, `infrastructure as code
   static analysis security`, `IaC security smells`, `automated remediation cloud
   security`, `self-healing infrastructure MAPE-K`, `configuration drift IaC`,
@@ -33,10 +33,10 @@ computed. If your department expects a systematic review, either run one (PRISMA
 flow, two screeners, κ) or describe this as a "structured narrative review" and
 say so explicitly.
 
-## 2. Theme A — Detecting misconfigurations in Infrastructure-as-Code
+## 2. Theme A, Detecting misconfigurations in Infrastructure-as-Code
 
 **Chiari, De Pascalis & Pradella (2022).** *Static Analysis of Infrastructure as
-Code: a Survey.* ICSA-C 2022, pp. 218–225. DOI
+Code: a Survey.* ICSA-C 2022, pp. 218 to 225. DOI
 [10.1109/ICSA-C54293.2022.00049](https://doi.org/10.1109/ICSA-C54293.2022.00049),
 [arXiv:2206.10344](https://arxiv.org/abs/2206.10344).
 Organises the IaC static-analysis literature by technique, defect category and
@@ -49,7 +49,7 @@ Infrastructure as Code Scripts.* ICSE 2019. DOI
 Defines seven IaC security smells (including hard-coded secrets) and validates a
 detector (SLIC) on 15,232 scripts, reporting 21,201 smell occurrences; hard-coded
 secrets persisted for a median of 20 months. **This is the empirical anchor for
-"prevalence is high and remediation is slow"** — the motivating statistic for
+"prevalence is high and remediation is slow"**, the motivating statistic for
 automation.
 
 **Verdet, Hamdaqa, Da Silva & Khomh (2025).** *Assessing the adoption of security
@@ -66,21 +66,21 @@ convenience.
 *Takeaway for this project:* the IaC-detection literature is mature on *finding*
 problems and, notably, reports **no overall precision/recall figure for Terraform
 scanners as a class**. Precision is therefore an open measurement, not a settled
-one — which is what makes E1 worth running.
+one, which is what makes E1 worth running.
 
-## 3. Theme B — Graph-based and identity-centric detection
+## 3. Theme B, Graph-based and identity-centric detection
 
 **van Ede, Khasuntsev, Steen & Continella (2022).** *Detecting Anomalous
 Misconfigurations in AWS Identity and Access Management Policies.* CCSW 2022,
-pp. 63–74. DOI
+pp. 63 to 74. DOI
 [10.1145/3560810.3564264](https://doi.org/10.1145/3560810.3564264),
 [record](https://research.utwente.nl/en/publications/detecting-anomalous-misconfigurations-in-aws-identity-and-access-/).
 Models AWS permissions as a graph and detects anomalies across three enterprise
-environments, reporting **3.7–6.4× more misconfigurations than rule-based systems
+environments, reporting **3.7 to 6.4× more misconfigurations than rule-based systems
 at slightly lower precision**.
 
 This is the most important prior result for RQ1. It establishes the central
-trade-off — *context buys recall at the cost of precision* — and it is the paper
+trade-off (*context buys recall at the cost of precision*) and it is the paper
 your E1 result should be argued against: where they trade precision for recall,
 this project claims a context model can *raise* precision at equal recall, because
 the context used here (compensating controls, dependency graph) is
@@ -94,12 +94,12 @@ missed.
 **Cite as a preprint.** It is relevant to "rule-based tools miss compositional
 risk", and it is the natural home for future work on multi-step findings.
 
-## 4. Theme C — Automated remediation and self-healing
+## 4. Theme C, Automated remediation and self-healing
 
 **Gündüz, Hofer & Pahl (2026).** *Infrastructure as Code: A Rule Catalog for
-Incident Self-Healing.* CLOSER 2026, Vol. 1, pp. 225–234. DOI
+Incident Self-Healing.* CLOSER 2026, Vol. 1, pp. 225 to 234. DOI
 [10.5220/0014798000004039](https://doi.org/10.5220/0014798000004039).
-Proposes 20 event–condition–action rules for an MAPE-K self-healing loop,
+Proposes 20 event, condition, action rules for an MAPE-K self-healing loop,
 motivated explicitly by the gap between incident detection and slow manual
 recovery.
 
@@ -111,18 +111,18 @@ write-up, the catalogue is a legitimate source of candidate actions to gate.
 
 **Toprani & Madisetti (2025).** *LLM Agentic Workflow for Automated Vulnerability
 Detection and Remediation in Infrastructure-as-Code.* IEEE Access 13, pp.
-69175–69181. DOI
+69175 to 69181. DOI
 [10.1109/ACCESS.2025.3560911](https://doi.org/10.1109/ACCESS.2025.3560911).
 **Verification limit:** the publisher page yielded no readable text, so the
 evaluation and reported performance could not be independently verified. Cite the
 DOI as the record and do not quote performance figures from it.
 
-*Takeaway:* remediation research is currently **generative** — catalogues of
-actions, LLM workflows that propose patches. It is not **evaluative** — there is
+*Takeaway:* remediation research is currently **generative**, catalogues of
+actions, LLM workflows that propose patches. It is not **evaluative**, there is
 no measured account of what happens when those actions are applied without a
 human.
 
-## 5. Theme D — The operational risk of automation itself
+## 5. Theme D, The operational risk of automation itself
 
 **Google SRE Workbook, "Operational Efficiency: Eliminating Toil"**
 ([sre.google/workbook/eliminating-toil](https://sre.google/workbook/eliminating-toil/)).
@@ -135,7 +135,7 @@ systems.* MSc thesis, Aalto University.
 [URN:NBN:fi:aalto-202505203880](https://urn.fi/URN:NBN:fi:aalto-202505203880).
 Presents Driftless: field-level drift detection between IaC state and live
 infrastructure, plus import of unmanaged resources. **A thesis, not a
-peer-reviewed paper** — cite it as such. Relevant because drift explains why a fix
+peer-reviewed paper**, cite it as such. Relevant because drift explains why a fix
 applied to live infrastructure can be reverted by the next pipeline run, which is
 a real failure mode for the artefacts in Theme C.
 
@@ -143,7 +143,7 @@ a real failure mode for the artefacts in Theme C.
 undermines live fixes, but neither is operationalised into a decision rule. That
 operationalisation is RQ2/RQ3.
 
-## 6. Theme E — Tooling landscape (as of late 2025 / early 2026)
+## 6. Theme E, Tooling landscape (as of late 2025 / early 2026)
 
 Compiled from vendor documentation and repositories; treat as a survey of
 capability, not as academic evidence.
@@ -161,43 +161,43 @@ capability, not as academic evidence.
 
 **The gap this table demonstrates:** exactly one open-source tool (Cloud Custodian)
 applies changes to live resources proactively, and its policy model is
-*match → act* — there is no first-class notion of "this action is too risky to
+*match → act*; there is no first-class notion of "this action is too risky to
 apply unattended". AWS Config remediation is gated by a *rule type*, not by
 change risk. This is the industrial form of the research gap.
 
-## 7. Theme F — Benchmarks and corpora
+## 7. Theme F, Benchmarks and corpora
 
 | Corpus | Licence | Per-resource ground truth |
 |---|---|---|
-| [TerraGoat](https://github.com/bridgecrewio/terragoat) | Apache-2.0 | **Partial** — scanner-generated findings with resource addresses; not an independent oracle |
+| [TerraGoat](https://github.com/bridgecrewio/terragoat) | Apache-2.0 | **Partial**, scanner-generated findings with resource addresses; not an independent oracle |
 | [cfn-nag test templates](https://github.com/stelligent/cfn_nag/tree/master/spec/test_templates) | MIT | **Yes**, for cfn-nag's own rules; resource + rule level |
-| [CloudGoat](https://github.com/RhinoSecurityLabs/cloudgoat) | BSD-3-Clause | No — scenario/attack-path level |
+| [CloudGoat](https://github.com/RhinoSecurityLabs/cloudgoat) | BSD-3-Clause | No, scenario/attack-path level |
 | [AWSGoat](https://github.com/ine-labs/AWSGoat) | MIT | No |
 | [Kubernetes Goat](https://github.com/madhuakula/kubernetes-goat) | MIT | No |
 | [OWASP WrongSecrets](https://github.com/OWASP/wrongsecrets) | AGPL-3.0 | Secret-detection only |
-| [CloudFix-Bench / Sentinel-Mesh](https://github.com/hira299/sentinel-mesh) | MIT claimed | **Partial** — 105 hand-crafted AWS Terraform cases, case-level oracle; recent research artefact, treat with care |
-| [TerraDS](https://zenodo.org/records/20339474) | Per-source-repo | No — 82,749 repos / ~2.5M resources of *real* Terraform, no labels |
-| [flAWS](http://flaws.cloud/) | Not verified | No — hosted challenge, not an IaC corpus |
+| [CloudFix-Bench / Sentinel-Mesh](https://github.com/hira299/sentinel-mesh) | MIT claimed | **Partial**, 105 hand-crafted AWS Terraform cases, case-level oracle; recent research artefact, treat with care |
+| [TerraDS](https://zenodo.org/records/20339474) | Per-source-repo | No, 82,749 repos / ~2.5M resources of *real* Terraform, no labels |
+| [flAWS](http://flaws.cloud/) | Not verified | No, hosted challenge, not an IaC corpus |
 
 **Critical methodological point for your chapter:** none of these corpora carry
 *remediation-impact* labels. Not one tells you "if you change this field, that
 service breaks". That absence is precisely why this project had to construct its
 own labelled corpus, and why §10's gap is about remediation rather than detection.
-It is also why the corpus design decision — labels stripped by construction — is a
+It is also why the corpus design decision (labels stripped by construction) is a
 contribution rather than a convenience.
 
 **Practical note:** TerraDS is the right instrument for the external-validity
 extension. It gives you real Terraform at scale; you add labels by annotation.
 
-## 8. Theme G — Standards to map findings onto
+## 8. Theme G, Standards to map findings onto
 
 | Standard | Version found | Notes for your mapping |
 |---|---|---|
 | CIS AWS Foundations | **7.1.0** current on CIS's site | IDs are version-specific. `2.1.4` (S3 Block Public Access) was verified against **v5.0.0** only. AWS Security Hub supports v5.0.0 / 3.0.0 / 1.4.0 / 1.2.0 and recommends v5.0.0. **State which version you mapped to.** |
 | NIST SP 800-53 | Rev. 5, Release **5.2.0** (Aug 2025) | Control IDs stable across releases: AC-3, AC-6, CM-6, SC-7, SC-13, SC-28, AU-2/6/9/12, CP-9, SI-4, IA-5. NIST warns mappings are not 1:1 equivalences. |
 | NIST SP 800-190 | Final, Sept 2017 | Container/orchestration guidance; no later revision found. |
-| CSA CCM | **v4.1**, 27 Jan 2026; 207 controls / 17 domains | Cite **domain** level (IAM, CCC, CEK, DSP, LOG, IVS, TVM). Individual v4.1 row IDs could not be independently verified — obtain them from the official machine-readable CCM before citing. |
-| MITRE ATT&CK (Cloud) | Enterprise Cloud matrix, **v20**; use the IaaS view | Techniques used here: T1530, T1537, T1552.005, T1078.004, T1098.001, T1580. ATT&CK describes adversary behaviour, not compliance — keep the two mappings in separate columns. |
+| CSA CCM | **v4.1**, 27 Jan 2026; 207 controls / 17 domains | Cite **domain** level (IAM, CCC, CEK, DSP, LOG, IVS, TVM). Individual v4.1 row IDs could not be independently verified, obtain them from the official machine-readable CCM before citing. |
+| MITRE ATT&CK (Cloud) | Enterprise Cloud matrix, **v20**; use the IaaS view | Techniques used here: T1530, T1537, T1552.005, T1078.004, T1098.001, T1580. ATT&CK describes adversary behaviour, not compliance, keep the two mappings in separate columns. |
 | OWASP Cloud-Native App Security Top 10 | **Interim**, last updated April 2022 | CNAS-1 (insecure config), CNAS-3 (authn/authz), CNAS-5 (secrets), CNAS-6 (network). Do not present as a finalised standard. |
 | OWASP Top 10 CI/CD Security Risks | Project page, no numbered release | CICD-SEC-1…10, e.g. -6 credential hygiene, -7 insecure system configuration. |
 
@@ -207,7 +207,7 @@ looks thorough and is unusable.
 
 ## 9. Environment and format constraints
 
-**LocalStack** — the obvious local testbed, with limits that matter:
+**LocalStack**, the obvious local testbed, with limits that matter:
 AWS **Config is mocked** (38 of 102 operations; it does not record configuration
 changes to service resources), so the real Security Hub → Config finding flow
 **cannot be reproduced locally**. IAM implements 150 of 180 operations and runs as
@@ -222,7 +222,7 @@ model is not a shortcut, it is the only way to get a *reproducible* result witho
 paid, live accounts. Say this explicitly; it converts a limitation into a
 justified design decision.
 
-**Terraform plan JSON** — `terraform show -json <planfile>` is a versioned
+**Terraform plan JSON**, `terraform show -json <planfile>` is a versioned
 machine-readable interface: it carries `format_version`; minor versions are
 backward-compatible and additive; parsers should ignore unknown properties and
 reject unsupported major versions. Plans and state can contain secrets even when
@@ -255,19 +255,19 @@ of this review:
   can predict post-change impact.
 
 > **Wording discipline.** Write "we did not find published evidence of X in our
-> search" — not "no such work exists". The second claim is unprovable and an
+> search", not "no such work exists". The second claim is unprovable and an
 > examiner will ask how you know.
 
 ## 11. Positioning of this work
 
 | | Detection | Remediation | Safety gating | Measured impact labels |
 |---|---|---|---|---|
-| Prowler / Checkov / ScoutSuite | yes | no | — | — |
-| Cloud Custodian | yes | **yes** | no (match → act) | — |
-| AWS Config remediation | yes | yes | rule-type gated | — |
-| van Ede et al. 2022 | yes (graph) | no | — | — |
-| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no | — |
-| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no | — |
+| Prowler / Checkov / ScoutSuite | yes | no | (|) |
+| Cloud Custodian | yes | **yes** | no (match → act) |, |
+| AWS Config remediation | yes | yes | rule-type gated |, |
+| van Ede et al. 2022 | yes (graph) | no | (|) |
+| Gündüz et al. 2026 | via MAPE-K | yes (catalogue) | no |, |
+| Toprani & Madisetti 2025 | yes (LLM) | yes (LLM) | no |, |
 | **This work** | yes (**context-aware**) | yes | **yes (risk-scored, 3 levels)** | **yes (structural separation)** |
 
 ## 12. Citation-hygiene checklist
@@ -284,11 +284,11 @@ of this review:
 ## 13. Reference list
 
 Chiari, M., De Pascalis, M., & Pradella, M. (2022). Static analysis of
-infrastructure as code: A survey. *ICSA-C 2022*, 218–225.
+infrastructure as code: A survey. *ICSA-C 2022*, 218 to 225.
 https://doi.org/10.1109/ICSA-C54293.2022.00049
 
 Gündüz, N. G., Hofer, F., & Pahl, C. (2026). Infrastructure as code: A rule
-catalog for incident self-healing. *CLOSER 2026*, 225–234.
+catalog for incident self-healing. *CLOSER 2026*, 225 to 234.
 https://doi.org/10.5220/0014798000004039
 
 Kazdagli, M., Tiwari, M., & Kumar, A. (2024). CloudLens: Modeling and detecting
@@ -303,11 +303,11 @@ infrastructure as code scripts. *ICSE 2019*. https://doi.org/10.1109/ICSE.2019.0
 
 Toprani, D., & Madisetti, V. K. (2025). LLM agentic workflow for automated
 vulnerability detection and remediation in infrastructure-as-code. *IEEE Access,
-13*, 69175–69181. https://doi.org/10.1109/ACCESS.2025.3560911
+13*, 69175 to 69181. https://doi.org/10.1109/ACCESS.2025.3560911
 
 van Ede, T., Khasuntsev, N., Steen, B., & Continella, A. (2022). Detecting
 anomalous misconfigurations in AWS identity and access management policies.
-*CCSW 2022*, 63–74. https://doi.org/10.1145/3560810.3564264
+*CCSW 2022*, 63 to 74. https://doi.org/10.1145/3560810.3564264
 
 Verdet, A., Hamdaqa, M., Da Silva, L., & Khomh, F. (2025). Assessing the adoption
 of security policies by developers in terraform across different cloud providers.

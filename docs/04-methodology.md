@@ -19,7 +19,7 @@ measurable claim. The three-arm comparison produces falsifiable claims (see
 ## 2. Unit of analysis
 
 The **remediation plan**: one finding, on one resource, with one or more atomic
-actions. Everything is measured per plan, then aggregated. This is deliberate —
+actions. Everything is measured per plan, then aggregated. This is deliberate,
 the interesting question is per-change ("may this be applied unattended?"), not
 per-account ("is this account compliant?").
 
@@ -71,7 +71,7 @@ therefore splits state from labels:
 `scenario.load()` strips every `_`-prefixed key before building the graph and
 **asserts** that none survived; `tests/test_scenarios.py` re-checks the invariant
 for every scenario, and rejects any unexpected private key. The remediation code
-receives a `CloudGraph` and cannot reach `Scenario.breaks_if` — it is a different
+receives a `CloudGraph` and cannot reach `Scenario.breaks_if`, it is a different
 object, held by the harness.
 
 This matters because the obvious failure mode in remediation research is a
@@ -81,14 +81,14 @@ eliminates the *mechanical* form of it.
 
 ## 5. Experiment design
 
-### E1 — Detection quality (2 arms, factorial on rule condition)
+### E1, Detection quality (2 arms, factorial on rule condition)
 
 - **Factor:** rule condition (context-aware vs `naive_condition`).
 - **Held constant:** rule set, thresholds, corpus, graph construction, severity.
 - **Dependent variables:** TP, FP, FN, precision, recall, F1.
 - **Run:** `experiment_detection()`.
 
-### E2 — Remediation safety (3 arms, sequential on policy)
+### E2, Remediation safety (3 arms, sequential on policy)
 
 - **Factor:** autonomy policy (naive / gated-v1 / gated-v2).
 - **Held constant:** findings, risk weights, thresholds (`auto_below = 0.45`,
@@ -98,7 +98,7 @@ eliminates the *mechanical* form of it.
 - **Run:** `experiment_remediation()`. Each arm gets a fresh deep copy of the graph
   so state cannot leak between arms.
 
-### E3 — Risk-score validity
+### E3, Risk-score validity
 
 - **Measure:** AUROC of plan risk vs. impact label; score distributions; a 21-point
   threshold sweep for both policies; four operating points.
@@ -119,7 +119,7 @@ not as tuning. RQ4 exists precisely to show what happens when you *do* tune.
 |---|---|
 | Precision / recall / F1 | Standard for detection; recall must not be traded silently for precision (RQ1) |
 | **Coverage** (applied / plannable) | The benefit side of automation: how much toil is actually removed |
-| **Unsafe unattended** (applied ∧ impact) | The harm side. Counted, not averaged — one outage is not offset by ten successes |
+| **Unsafe unattended** (applied ∧ impact) | The harm side. Counted, not averaged, one outage is not offset by ten successes |
 | **Gated** (withheld for a human) | The cost side; the human review load |
 | Verification rate | Guards against "we applied something and declared victory" |
 | AUROC | Threshold-free discrimination, so the claim does not depend on one chosen cut-off |
@@ -155,7 +155,7 @@ the extension experiment.
   later plan cannot invalidate an earlier one's evidence.
 - Label leakage into the system: prevented structurally (§4) and tested.
 - Ordering effects: plans are sorted by risk descending; this is deterministic and
-  tested, but it *is* a design choice — an examiner may ask what happens under a
+  tested, but it *is* a design choice, an examiner may ask what happens under a
   different order. Answer: verification is per-plan and independent of order, so
   the verification rate is order-insensitive; coverage could differ where two
   plans touch the same field. Worth a one-paragraph discussion.
@@ -189,7 +189,7 @@ git diff --stat docs/generated/              # must be empty on a clean checkout
 Determinism: no randomness anywhere (no `random`, no sampling, no clock reads in
 the measurement path); iteration order is insertion order from JSON; plans are
 sorted by a stable key. Running the harness twice must produce byte-identical
-output. Verify this before you submit and mention it in the chapter — it is a
+output. Verify this before you submit and mention it in the chapter, it is a
 cheap, credible reproducibility claim.
 
 ## 9. What would make you abandon the claim

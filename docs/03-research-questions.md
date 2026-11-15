@@ -6,7 +6,7 @@ a null hypothesis, and a falsification condition.
 
 ---
 
-## RQ1 — Does context improve detection precision without costing recall?
+## RQ1, Does context improve detection precision without costing recall?
 
 **Claim.** A detector that models compensating controls produces fewer false
 positives than an attribute-only detector applying the same rule intent, while
@@ -40,7 +40,7 @@ mechanism works, not an estimate of field precision. External validity: §4 of
 
 ---
 
-## RQ2 — Can a pre-change risk score predict post-change impact?
+## RQ2, Can a pre-change risk score predict post-change impact?
 
 **Claim.** A weighted score over observable pre-change signals separates changes
 that would cause an outage from those that would not.
@@ -59,7 +59,7 @@ fixture's declared failure mode, which the scorer never sees.
 **Result.** AUROC = 1.0; impact-prone scores ∈ [0.42, 0.8033], benign ∈
 [0.2333, 0.4033]. Perfectly separated. Not falsified.
 
-**Threat to validity — state this loudly.** AUROC 1.0 on a corpus of this size
+**Threat to validity, state this loudly.** AUROC 1.0 on a corpus of this size
 (n=10 positive, n=14 negative) is a *feasibility* result. With 10 positives, the
 95% confidence interval on AUROC is very wide, and perfect separation is exactly
 what you would get if the corpus were designed around the score's factors. The
@@ -69,7 +69,7 @@ not chosen by the same person who wrote the labels.
 
 ---
 
-## RQ3 — Does autonomy gating reduce unsafe unattended remediation, and at what cost?
+## RQ3, Does autonomy gating reduce unsafe unattended remediation, and at what cost?
 
 **Claim.** Gating autonomy on the risk score reduces the number of outage-causing
 changes applied without a human, at the cost of coverage.
@@ -102,7 +102,7 @@ right operating point rather than assuming it.
 
 ---
 
-## RQ4 — Structural floor vs. tuned threshold?
+## RQ4, Structural floor vs. tuned threshold?
 
 **Claim.** A hard policy rule ("no unattended permission revocation in
 production") achieves the same safety as a threshold fitted to labelled data,
@@ -127,7 +127,7 @@ threshold (i.e. the floor costs coverage without buying safety).
 | v2, a-priori 0.45 | 58.3% | 0 |
 | v2, label-tuned 0.404 | 58.3% | 0 |
 
-The floor at the a-priori threshold lands exactly on the label-tuned optimum —
+The floor at the a-priori threshold lands exactly on the label-tuned optimum,
 same coverage, same safety, no labels consumed. Not falsified, and this is the most
 defensible engineering result in the project: **a stated policy invariant
 substitutes for ground-truth tuning.**
@@ -139,7 +139,7 @@ changes of high risk still slip through. Report this.
 
 ---
 
-## RQ5 — Are applied remediations verifiable and reversible?
+## RQ5, Are applied remediations verifiable and reversible?
 
 **Claim.** Each applied change can be confirmed to have removed the finding, and
 undone from a saved snapshot.
