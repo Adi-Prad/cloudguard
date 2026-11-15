@@ -75,7 +75,7 @@ first thing to cut if you slip.
 
 | Week | w/c | Work | Deliverable |
 |---|---|---|---|
-| 23 | 29 Mar | Red-team your own thesis: answer every question in `10-viva-prep.md` in writing. | **[D]** Written answers |
+| 23 | 29 Mar | Red-team your own thesis: write out an answer to every question you can think of. | **[D]** Written answers |
 | 24 | 5 Apr | Proofread, references, figure numbering, table of contents. Reproduction test on a clean checkout. | **[D]** Camera-ready |
 | 25 | 12 Apr | Buffer week. You will need it. | - |
 | 26 | 19 Apr | **Submit.** | **[G]** Submission |
